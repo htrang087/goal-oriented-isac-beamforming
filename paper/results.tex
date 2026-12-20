@@ -1,0 +1,151 @@
+\section{Simulation Setup}\label{sec:setup}
+\begin{figure*}[t]\centering\panel{0.455\textwidth}{fig_beampattern_a}{a}\hfill\panel{0.455\textwidth}{fig_beampattern_b}{b}
+\caption{Transmit beampattern for $N=32$, $P_T=30$\,dBm, $K=6$, $\Gamma_k=15$\,dB, targets at $(-45^\circ,0^\circ,60^\circ)$, and one channel. (a) Equal requirements. (b) Requirements $(0.5^\circ,1^\circ,1^\circ)$. The inset enlarges the beam toward target~1. The nulls of B.A.\ extend below the axis.}\label{fig:beam}\end{figure*}
+Unless stated otherwise, the parameters follow~\cite{Zhao24}: $N=32$, $K=6$, $M=3$, $P_T=30$\,dBm, $L=64$, $\sigma_c^2=\sigma_s^2=0$\,dBm, $\Gamma_k=15$\,dB, $(\alpha_1,\alpha_2,\alpha_3)=10^{-4}(1+j)(7,3,5)$, and channels with independent circular complex Gaussian entries of zero mean and unit variance. Power in dBm is ten times the base-ten logarithm of the power in milliwatts. SINR in dB uses the same transformation on the linear ratio. We use two geometries: the angles of~\cite{Zhao24}, $(-45^\circ,0^\circ,60^\circ)$, and $(-\Delta,0^\circ,\Delta)$ with separation $\Delta$. At broadside, the steering-vector sum is a geometric series with ratio $e^{j\pi\sin\theta}$. Its first positive zero occurs at $\sin\theta=2/N$, giving a one-sided angular scale of $2/N$\,rad $\approx3.6^\circ$. The requirements $\delta_i$ are assumed values that represent one critical target among less critical ones, as in the first two rows of Table~\ref{tab:goal}. They are not derived from a specific application, and the ranges are not simulated explicitly.
+
+For unequal requirements, we let one target require $\delta_0=0.5^\circ$ and the two others $\rho\delta_0$. The study covers $\Delta\in\{2.75^\circ,7^\circ,20^\circ\}$, $\rho\in\{1,1.25,1.5,2,2.5,3,4\}$, and 20 channel realizations. Target 1 or 2 receives the tight tolerance. The assignments coincide at $\rho=1$, leaving 13 distinct settings per geometry and channel. The resulting $3\times13\times20=780$ instances each use five designs (P-goal, W.~P-eig, P-eig, W.~P-diag, and W.~T.M.), yielding 3900 optimizations. We reuse the equal-tolerance solution for P-exact.
+
+Table~\ref{tab:des} specifies the criteria. Orthogonal beamforming (O.B.) provides a sensing-only reference. Beampattern approximation (B.A.) fits a scaled rectangular pattern with a $10^\circ$ beam centered on each target. On a $1^\circ$ grid from $-90^\circ$ to $90^\circ$, we minimize the mean squared pattern error plus the mean squared magnitude of the cross-correlations $\ba^H(\theta_i)\Rx\ba(\theta_j)/P_T$ over distinct target pairs~\cite{LiuX20}. The normalized pattern is the same expression with both angles equal to the scan angle. Trace minimization (T.M.) sums the diagonal CRBs. W.T.M. weights them by inverse echo power $w_i=1/|\alpha_i|^2$, whereas W.~T.M. uses inverse variance tolerances. The diagonal designs replace each CRB by the lower bound in~\eqref{eq:chain}. Taking reciprocals converts the resulting minimax problem into maximization of the smallest information term.
+
+We model the problems in CVX~\cite{CVX} and solve them with SDPT3~\cite{SDPT3}. For each channel $q=1,\ldots,Q$, let $v_q$ be the worst normalized CRB of the evaluated design and $v_q^\star$ that of P-goal. We define mean loss in decibels as
+\[
+10\log_{10}\left(\frac{1}{Q}\sum_{q=1}^Q\frac{v_q}{v_q^\star}\right).
+\]
+For a single channel the root-CRB ratio is $\sqrt{v_q/v_q^\star}$, so applying $20\log_{10}$ to that ratio gives the same loss in decibels.
+
+\begin{table}[t]\centering\caption{Considered Designs ($w_i=1/|\alpha_i|^2$)}\label{tab:des}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}\toprule
+Design & Criterion over $\mathcal{C}$ & Reference\\ \midrule
+O.B. & $\Rx=(P_T/N)\I_N$, no users & \cite{Zhao24}\\
+B.A. & beampattern matching & \cite{LiuX20}\\
+T.M. & $\min\sum_i\CRB_i$ & \cite{LiJ08,Guo23}\\
+W.T.M. & $\min\sum_iw_i\CRB_i$ & \cite{Zhu23,Zhao24}\\
+P-eig & $\max\lmin(\F)$ & \cite{Zhao24}\\
+P-diag & $\max\min_i[\F]_{ii}$ & cf.~\cite{Geng25,Xing25}\\
+P-exact & $\min\max_i\CRB_i$ & variant, equal $\varepsilon_i$\\ \midrule
+W. T.M. & $\min\sum_i\CRB_i/\varepsilon_i$ & cf.~\cite{Zhu23}\\
+W. P-diag & $\max\min_i\varepsilon_i[\F]_{ii}$ & variant\\
+W. P-eig & $\max\lmin(\E^{1/2}\F\E^{1/2})$ & variant\\
+P-goal & $\min\max_i\CRB_i/\varepsilon_i$, \eqref{eq:P} & proposed\\ \bottomrule
+\end{tabular}\end{table}
+
+\section{Numerical Results}\label{sec:results}
+\subsection{Performance Analysis}\label{sec:analysis}
+\subsubsection{Beampattern}
+\begin{figure*}[t]\centering\panel{0.455\textwidth}{fig_sinr_a}{a}\hfill\panel{0.455\textwidth}{fig_sinr_b}{b}
+\caption{Effect of the SINR target for $N=32$, $P_T=30$\,dBm, and $K=6$. The curves are averages over 20 channels. (a) Largest root-CRB for targets at $(-45^\circ,0^\circ,60^\circ)$ with equal requirements. (b) Largest ratio of root-CRB to requirement for targets at $(-7^\circ,0^\circ,7^\circ)$ with requirements $(0.5^\circ,1^\circ,1^\circ)$. The dotted line marks a normalized value of one.}\label{fig:sinr}\end{figure*}
+We first consider the scenario of~\cite{Zhao24} with targets at $(-45^\circ,0^\circ,60^\circ)$. Fig.~\ref{fig:beam} shows the transmit beampattern~\cite{Stoica07,LiuX20}
+\begin{equation}
+P(\theta)=\ba^H(\theta)\Rx\ba(\theta),\label{eq:beam}
+\end{equation}
+normalized by $P_T$. For equal requirements, P-exact and P-eig yield almost identical patterns, which agree with~\cite{Zhao24}. For unequal requirements, P-goal increases the pattern at $-45^\circ$ by 5.2\,dB compared with P-eig and reduces it by 1.3\,dB and 1.4\,dB at the two other targets. P-eig and P-exact do not depend on the requirements and cannot adapt.
+
+\subsubsection{Effect of the SINR Targets and the Number of Users}
+\begin{figure}[t]\centering\includegraphics[width=0.8\columnwidth]{../figures/fig_users.pdf}
+\caption{Root-CRB of P-exact versus the SINR target for $K=3$, 6, and 8 users, $N=32$, $P_T=30$\,dBm, targets at $(-45^\circ,0^\circ,60^\circ)$, and equal requirements. The curves are averages over 20 channels.}\label{fig:users}\end{figure}
+Fig.~\ref{fig:sinr} shows the effect of the SINR target. In Fig.~\ref{fig:sinr}(a), the root-CRB of P-eig increases from $0.684^\circ$ to $0.709^\circ$ ($0.0119$ to $0.0124$\,rad) between 10 and 30\,dB, in agreement with~\cite{Zhao24}, and P-exact is slightly below it. In Fig.~\ref{fig:sinr}(b), the targets are at $(-7^\circ,0^\circ,7^\circ)$ with unequal requirements, and the largest ratio of root-CRB to requirement is shown. The root-CRBs of P-goal increase from $(0.28^\circ,0.57^\circ,0.57^\circ)$ to $(0.30^\circ,0.59^\circ,0.59^\circ)$ and remain well within the requirements. P-eig leaves target~1 at $0.47^\circ$ to $0.49^\circ$ with little margin, and P-exact exceeds $0.5^\circ$ on average above about 20\,dB. On individual channels, the requirements are violated more often: P-eig misses them on 2 of 20 channels at 10\,dB and on 8 at 30\,dB, P-exact on 1 and 20, and P-goal on none.
+
+We also vary the number of users for P-exact, which equalizes the three CRBs. At 15\,dB, the average root-CRB over 20 channels increases from $0.0118$\,rad for $K=2$ to $0.0131$\,rad for $K=14$, consistent with~\cite{Zhao24}. This is an increase of 11.5\%, whereas raising the SINR target from 10 to 28\,dB increases the root-CRB by 2.4\% for $K=6$ and by 4.2\% for $K=8$, as shown in Fig.~\ref{fig:users}. For $K=3$, the increase is only 0.5\%. Within the considered ranges, the number of users therefore has a stronger effect than the SINR target.
+
+\subsubsection{Effect of the Target Separation}
+\begin{figure}[t]\centering\includegraphics[width=0.8\columnwidth]{../figures/fig_separation_b.pdf}
+\caption{Loss relative to P-exact versus the target separation for equal requirements, $N=32$, $P_T=30$\,dBm, $K=6$, $\Gamma_k=15$\,dB, and targets at $(-\Delta,0^\circ,\Delta)$. The curves are averages over 20 channels.}\label{fig:sep}\end{figure}
+We next consider targets at $(-\Delta,0^\circ,\Delta)$ with equal requirements and vary $\Delta$ from $1^\circ$ to $20^\circ$ over 20 channels, as shown in Fig.~\ref{fig:sep} up to $10^\circ$. Inside the main lobe, the CRB predicted by P-diag is not attained, since P-diag neglects the coupling. Its average loss relative to P-exact reaches 7.9\,dB at $\Delta=2.75^\circ$, and 10.1\,dB on the worst channel, but is at most 0.14\,dB for $\Delta\ge4.5^\circ$. P-eig accounts for the coupling and loses at most 0.52\,dB on average and 0.74\,dB on the worst channel, both at $\Delta=7^\circ$. This is well below the bound of 4.8\,dB given by Proposition~\ref{prop:loss} for $M=3$. Hence, the eigenvalue surrogate of~\cite{Zhao24} is nearly optimal as long as the requirements are equal.
+
+\subsubsection{Prices and Inactive Requirements}
+\begin{figure*}[t]\centering\panel{0.325\textwidth}{fig_free_a}{a}\hfill\panel{0.325\textwidth}{fig_free_b}{b}\hfill\panel{0.325\textwidth}{fig_free_c}{c}
+\caption{(a) Critical ratio $\rho_c$ versus target separation when the outer or the middle target has the tight requirement (median over 20 channels). (b), (c) Average prices versus $\rho$ for $\Delta=2.75^\circ$ and $\Delta=7^\circ$ when target~1 has the tight requirement.}\label{fig:free}\end{figure*}
+The prices show which requirement limits the system. For $\Delta=2.75^\circ$, Fig.~\ref{fig:free}(b) shows that up to $\rho=2$ the entire price is assigned to the middle target, which is coupled to both neighbors and has the weakest echo. The requirement of target~1 is inactive although it is the tightest one. For $\Delta=7^\circ$, target~1 has a positive price for all $\rho$, so its requirement is always active.
+
+Fig.~\ref{fig:free}(a) shows the critical ratio of Corollary~\ref{cor:rho}, which follows from Proposition~\ref{prop:free}. When the outer target has the tight requirement, the median of $\rho_c$ lies between 1.35 and 2.85 for $\Delta\le3.5^\circ$, is close to one for $4^\circ\le\Delta\le5^\circ$, and is below 0.4 for $\Delta\ge6^\circ$. In this geometry, a tight requirement can thus be met at no cost only if the target is close to a target that limits the system. When the middle target has the tight requirement, $\rho_c<1$ for all separations, and the requirement is always active for $\rho\ge1$. For $\Delta=2.75^\circ$, the computed $\rho_c$ lies below $\rho=2.5$, 3 and 4 on 4, 17 and 20 of the 20 channels. These are exactly the numbers of channels on which the price of target~1 in the solution of~\eqref{eq:sdp} is positive.
+
+\subsection{Convergence of the Optimization}\label{sec:conv}
+\subsubsection{Convergence}
+\begin{figure}[t]\centering\includegraphics[width=0.74\columnwidth]{../figures/fig_convergence.pdf}
+\caption{Convergence for $\Delta=7^\circ$ and requirements $(0.5^\circ,1^\circ,1^\circ)$: relative duality gap of the interior-point solver for P-goal, and gap between the bounds relative to $t^\star$ for the price iteration of Section~\ref{sec:priceit}.}\label{fig:conv}\end{figure}
+Fig.~\ref{fig:conv} shows the convergence for one instance. The duality gap of the interior-point solver stagnates for about 20 iterations and then falls to $10^{-11}$. The price iteration of Section~\ref{sec:priceit} starts from equal prices and closes the bracket from $[0.313,0.384]$ to $[0.32728,0.32729]$ in 15 steps, which is a relative gap of $2.5\cdot10^{-5}$. The gap decreases almost linearly on the logarithmic scale. One price iteration requires the solution of one SDP, so the iteration counts of the two methods do not compare their run times. It reaches the value $t^\star=0.32728$ and the prices $(0.347,0.491,0.161)$ of P-goal.
+
+\subsubsection{Numerical Verification}
+\begin{table}[t]\centering\caption{Numerical Verification}\label{tab:val}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll@{}}\toprule
+Quantity & Result\\ \midrule
+Designs passing numerical checks & 3900 of 3900\\
+Solver status & 2261 Solved, 1639 other\\
+SINR below target & $9.0\cdot10^{-7}$\,dB\\
+Per-antenna power error & 0\\
+$\lmin(\Rx-\sum_k\W_k)$ & $-3.7\cdot10^{-8}$\,mW\\
+Absolute relative gap, 780 designs & $7.4\cdot10^{-10}$\\
+Price rule~\eqref{eq:rule}, 9360 pairs & 0 violations\\
+Price against elasticity ($N=16$, one case) & $5.6\cdot10^{-7}$\\
+$t^\star/t_{-i}-1$ at $0.98\rho_c$ (60 cases) & $\le1.6\cdot10^{-6}$\\
+$t^\star/t_{-i}-1$ at $1.02\rho_c$ (60 cases) & $\ge7.5\cdot10^{-6}$\\
+FIM~\eqref{eq:fim} against finite differences & $8.4\cdot10^{-11}$\\ \bottomrule
+\end{tabular}\end{table}
+Table~\ref{tab:val} verifies the feasibility of the designs and the analytical results. Of the 3900 runs, 2261 returned the status \emph{Solved}. We checked all designs independently of the reported status. The certificate of Proposition~\ref{prop:cert}, which is evaluated without the solver, gives a relative gap across the 780 P-goal designs of at most $7.4\cdot10^{-10}$ in magnitude. Negative gaps down to $-1.8\cdot10^{-10}$ are consistent with finite precision. The small constraint residuals in the table preclude interpreting these values as exact arithmetic guarantees. To verify the price rule~\eqref{eq:rule} of Proposition~\ref{prop:price}, each P-goal design is used to bound the optimum for all other requirements with the same channel and separation. The bound holds in all 9360 cases up to a relative rounding error of $4\cdot10^{-10}$, with a median slack of 0.8\,dB.
+
+We also verify Remark~\ref{rem:corr} for targets at $(-45^\circ,0^\circ,60^\circ)$ with equal requirements. Without any semidefinite constraint on $\Rx$, the relaxation is unbounded. With $\Rx\succeq\mathbf{0}$ but without~\eqref{eq:psd}, it returns a root-CRB of $0.6754^\circ$, below the true optimum of $0.6857^\circ$, and $\lmin(\Rx-\sum_k\W_k)<-3\cdot10^3$\,mW, so that no beamformer attains this value.
+
+\subsubsection{Computation Time}
+Table~\ref{tab:time} compares the solution times of P-goal and the two weighted surrogates on the same instances. P-goal takes between 23\% and 38\% longer than W. P-eig, because it has $M$ information LMIs of order $M+1$ instead of one of order $M$. The times grow with $N$ and $K$ in a similar way for all three designs, since the matrix variables of order $N$ are the same. The exact design thus costs a moderate amount of additional computation. All times limit how frequently the beamformers can be updated on the test platform.
+\begin{table}[t]\centering\caption{Median Solution Time in Seconds (5 Channels, Single Thread, Including Modeling in CVX)}\label{tab:time}
+\footnotesize\begin{tabular}{@{}ccccc@{}}\toprule
+$N$ & $K$ & P-goal & W. P-eig & W. P-diag\\ \midrule
+16 & 6 & 0.70 & 0.50 & 0.46\\
+32 & 6 & 3.63 & 2.90 & 2.92\\
+40 & 6 & 6.99 & 5.19 & 5.20\\
+32 & 12 & 6.61 & 5.35 & 5.22\\ \bottomrule
+\end{tabular}\end{table}
+
+\par\vskip0pt plus 6\baselineskip\penalty-200\vskip0pt plus -6\baselineskip
+\subsection{Performance Comparison}\label{sec:comp}
+\subsubsection{Root-CRB of the Individual Targets}
+\begin{figure*}[t]\centering\panel{0.395\textwidth}{fig_bars_a}{a}\hfill\panel{0.52\textwidth}{fig_bars_b}{b}
+\caption{Root-CRB of each target for $N=32$, $P_T=30$\,dBm, $K=6$, $\Gamma_k=15$\,dB, targets at $(-45^\circ,0^\circ,60^\circ)$, and one channel. (a) Equal requirements. (b) Requirements $(0.5^\circ,1^\circ,1^\circ)$, shown as black horizontal lines. The red box marks the designs that use the requirements. All of them meet the three requirements.}\label{fig:bars}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=0.9\textwidth]{../figures/fig_main_legend.pdf}\\[0.5mm]\panel{0.325\textwidth}{fig_main_a}{a}\hfill\panel{0.325\textwidth}{fig_main_b}{b}\hfill\panel{0.325\textwidth}{fig_main_c}{c}
+\caption{Loss relative to P-goal versus the requirement ratio $\rho$, averaged over 20 channels. Target~1 at $-\Delta$ requires $0.5^\circ$ and the others $\rho\cdot0.5^\circ$. (a) $\Delta=2.75^\circ$. (b) $\Delta=7^\circ$. (c) $\Delta=20^\circ$. The arrow marks the loss of P-eig and P-exact at $\rho=3$.}\label{fig:main}\end{figure*}
+\begin{figure*}[t]\centering\panel{0.39\textwidth}{fig_mle_a}{a}\hfill\panel{0.39\textwidth}{fig_mle_b}{b}
+\caption{Largest ratio of error to requirement for $\Delta=7^\circ$ and $\rho=2$ with 1000 trials per point. (a) Versus the sensing noise power for one channel. The dotted line marks a normalized value of one. (b) ML error averaged over 20 channels.}\label{fig:mle}\end{figure*}
+Fig.~\ref{fig:bars} compares the root-CRBs of all designs for targets at $(-45^\circ,0^\circ,60^\circ)$. For equal requirements, the results for O.B., T.M., W.T.M.\ and P-eig agree with~\cite{Zhao24} if the values there are read in radians, although the axis is labeled in degrees. P-exact reduces the worst root-CRB only from $0.6871^\circ$ to $0.6857^\circ$, because the coupling is weak for widely spaced targets. For B.A., \cite{Zhao24} does not specify the desired pattern and the cross-correlation weight; we use beams of width $10^\circ$ and unit weight, and the resulting root-CRBs differ from those in~\cite{Zhao24}. For unequal requirements, P-eig and P-exact give approximately $0.69^\circ$ for every target and violate $\delta_1=0.5^\circ$. P-goal achieves $(0.403^\circ,0.805^\circ,0.805^\circ)$ and satisfies all requirements with $t^\star=0.648$. The weighted surrogates also satisfy all requirements: W. P-diag, W. P-eig and W. T.M.\ achieve $0.6485$, $0.653$ and $0.683$, compared with $0.6484$ for P-goal. W. P-diag is nearly optimal here because the targets are widely spaced and the coupling is weak. Section~\ref{sec:unequal} shows that this does not hold for closely spaced targets.
+
+\subsubsection{Effect of Unequal Requirements}\label{sec:unequal}
+Fig.~\ref{fig:main} shows the loss when the outer target has the tight requirement. For resolvable targets, ignoring the requirements is the dominant source of loss. The mean loss of P-eig increases from 0.5\,dB at $\rho=1$ to 7.1\,dB at $\rho=4$ for $\Delta=7^\circ$, and reaches 7.3\,dB for $\Delta=20^\circ$. P-exact, which is optimal for equal requirements, loses 7.5\,dB and 7.3\,dB. At these separations, retaining the exact CRB without adjusting the tolerances yields little improvement over P-eig. For $\Delta=20^\circ$ and $\rho\ge1.25$, P-goal satisfies all requirements on all channels, whereas P-eig and P-exact satisfy them on none. For $\Delta=7^\circ$ and $\rho\ge1.25$, however, P-eig still satisfies them on 18 and P-exact on 16 of 20 channels. The loss at this separation is therefore mainly a loss of margin rather than a violation of the requirements. The bound of Proposition~\ref{prop:loss} predicts the increase with $\rho$ but is conservative, with 16.8\,dB at $\rho=4$.
+
+The prices in Fig.~\ref{fig:free} explain where these losses originate. For $\Delta=2.75^\circ$, the requirement of target~1 is inactive up to $\rho=2$, and designs that ignore it lose almost nothing. For $\Delta=7^\circ$, target~1 has a positive price for all $\rho$, and the loss of P-eig grows from the beginning.
+
+Including the requirements in the surrogate removes most of this loss. W. P-eig loses at most 0.6\,dB on average and 0.9\,dB on the worst channel over all cases. The loss of W. P-diag depends on the separation: it reaches 8.0\,dB at $\Delta=2.75^\circ$ but is at most 0.13\,dB at $\Delta=7^\circ$ and 0.02\,dB at $\Delta=20^\circ$. At $\Delta=2.75^\circ$, its loss drops from 8.0\,dB at $\rho=2$ to 2.5\,dB at $\rho=2.5$. For small $\rho$, W. P-diag maximizes $[\F]_{22}$ of the weak middle target, but the neglected coupling makes $\CRB(\theta_2)$ about 26 times larger than $1/[\F]_{22}$. For $\rho\ge2.5$, more power is directed to target~1, and this factor falls to about 6. The improvement is a side effect that the design does not control. In these experiments, the diagonal approximation was reliable at the two larger separations. W. T.M.\ loses up to 1.3\,dB on average, because its fixed weights differ from the optimal prices in~\eqref{eq:dual}.
+
+The conclusions are not sensitive to equal SINR targets. With $\Gamma_k=10$\,dB for three users and 20\,dB for the others, the losses of the four surrogates at $\Delta=7^\circ$ and $\rho=2$ change by less than 0.03\,dB compared with 15\,dB for all users.
+
+\subsubsection{Robustness to Angle Errors}\label{sec:mismatch}
+The angles used for the design are estimates. We evaluate each design for $\rho=2$ at true angles that deviate from the design angles by independent zero-mean Gaussian errors with standard deviation $\sigma_\theta$, with 200 errors for each of 20 channels. At $\Delta=7^\circ$, P-goal degrades by only 0.6\,dB for $\sigma_\theta=1^\circ$, but its small margin over W. P-diag almost disappears. At $\Delta=2.75^\circ$, its advantage over W. P-diag shrinks from 7.6\,dB without errors to 0.5\,dB for $\sigma_\theta=1^\circ$. The mean first improves with $\sigma_\theta$: for equal requirements, the CRB is near its largest value over $\Delta$ at $2.75^\circ$, so many displaced geometries are easier. In the closely spaced case, angular uncertainty substantially reduces the observed benefit of modeling coupling.
+
+\subsubsection{Maximum-Likelihood Estimation}\label{sec:mle}
+Let $\boldsymbol\vartheta$ collect the candidate angles, with each entry confined to a window of $\pm3.5^\circ$ about its design angle. For the white Gaussian noise in~\eqref{eq:echo}, the joint density is the product of the individual complex Gaussian densities~\cite{Kay93}. Taking its negative logarithm, dropping angle-independent terms, and multiplying by $\sigma_s^2$ gives the maximum-likelihood (ML) objective
+\[
+J(\boldsymbol\vartheta)=
+\left\|\mathbf Y_S-\sum_{i=1}^M\alpha_i\mathbf A(\vartheta_i)\X\right\|_F^2.
+\]
+We initialize the search with the best of $15^3$ grid points. Each Gauss--Newton step linearizes the residual matrix inside the norm and minimizes the squared norm of this linear approximation. We project the update onto the search windows and halve the step if the objective increases. This local refinement need not find the global minimum.
+
+For $T=1000$ trials, let $\hat\theta_{i,a}$ denote the estimate of $\theta_i$ in trial $a$. We define the root-mean-square error as $\mathrm{RMSE}_i=(T^{-1}\sum_{a=1}^T(\hat\theta_{i,a}-\theta_i)^2)^{1/2}$. Fig.~\ref{fig:mle} compares $\max_i\mathrm{RMSE}_i/\delta_i$ with the corresponding normalized root-CRB. Up to a radar noise of $-10$\,dBm they agree within about 6\,\%. At the nominal 0\,dBm, the estimator enters its threshold region and the RMSE is well above the bound.
+
+Fig.~\ref{fig:mle}(b) shows the average over 20 channels. At $-10$ and $-5$\,dBm, all four designs meet the requirements on every channel. The average ratio of P-goal is 0.19 and 0.42, compared with 0.31 and 0.64 for P-eig, and P-goal is better on every channel. W. P-diag performs similarly to P-goal, with 0.19 and 0.41, because the coupling is weak at this separation. At 0\,dBm, the largest RMSE of P-eig is 1.57 times the requirement on average, with a range from 1.36 to 2.00, and the requirements are not met on any channel, although the root-CRB is only 0.94 times the requirement. P-goal reduces this ratio to 0.99, with a range from 0.88 to 1.09, outperforms P-eig on every channel, and meets the requirements on 12 of 20 channels. A root-CRB of 0.57 times the requirement therefore does not guarantee the requirement in terms of RMSE. The mean ratios of W. P-eig and W. P-diag are 1.02 and 0.96, and they meet the requirements on 5 and 14 channels. CRB differences below about 0.5\,dB are thus not preserved in this region, whereas the gain from including the requirements is. Above 0\,dBm, none of the shown designs meets the requirements, and the RMSE is limited by the search window.
+
+\section{Discussion and Limitations}\label{sec:lim}
+The analysis assumes known channels and reflection coefficients. Unknown coefficients introduce nuisance parameters and can increase the CRB~\cite{Kay93}. Clutter is neglected, and the simulations cover three targets, with symmetric spacing in the separation sweep.
+
+With few antennas, the SINR constraints can make the problem infeasible. For $N=16$, $K\in\{6,12\}$ and SINR targets from 0 to 35\,dB, 74 of 240 instances were reported as infeasible, and the solver terminated without a conclusion on 4 further instances.
+
+The CRB is a local bound and is optimistic in the threshold region. Guaranteeing the estimation error in this region requires a margin on the requirements or a bound that captures the threshold effect. Angle uncertainty could be included by imposing~\eqref{eq:lmi} at several candidate angles, which preserves convexity but multiplies the number of LMIs. For large arrays, structured first-order methods are of interest.
+
+\section{Conclusion}\label{sec:con}
+This paper studied goal-oriented beamforming, in which the accuracy of every target is measured against the requirement of its own task. The proposed design minimizes the largest ratio of CRB to requirement. The covariance formulation preserves the full information matrix and permits exact beamformer recovery.
+
+The results show that the goals belong in the objective. At $7^\circ$ separation and a tolerance ratio of four, the design that treats the CRB exactly but ignores the goals lost 7.5\,dB on average. At $2.75^\circ$, ignoring the coupling cost up to 8.0\,dB even with the correct goals. Including the goals in the eigenvalue criterion was sufficient to stay within 0.6\,dB on average throughout the sweep.
+
+The value of the exact design therefore lies less in the remaining 0.6\,dB than in what it reveals. It certifies that no better design exists in the model, its prices identify the requirement that limits the system, and the threshold test tells which requirement can be tightened at no cost. A surrogate alone provides neither the prices nor the threshold, and its guarantee is only the factor $M$ of Proposition~\ref{prop:loss}. The additional solution time was at most 38\% in our tests.
+
+The CRB does not guarantee the estimation error. At the nominal noise power, P-goal met the empirical error limits on only 12 of 20 channels in the ML experiment. A design intended to control the estimation error in this regime must account for the behavior of the estimator.
+
+\section*{Acknowledgment}
+The author completed the original manuscript, derivations, MATLAB implementation, and experiments independently.

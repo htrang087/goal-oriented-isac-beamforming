@@ -1,0 +1,17 @@
+# logs, checkpoints and LaTeX files
+results/*.log
+results/*.mon.csv
+results/*_part.mat
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.nav
+*.snm
+*.toc
+*.asv
+matlab_crash_dump*
+# private notes
+GRADING_final.md
+TALK_AND_QA.md

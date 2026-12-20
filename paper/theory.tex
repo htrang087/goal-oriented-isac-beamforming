@@ -1,0 +1,264 @@
+\section{System Model and Problem Formulation}\label{sec:model}
+\subsection{Signal, Communication and Sensing Models}
+We consider the monostatic ISAC system of~\cite{Zhao24}, shown in Fig.~\ref{fig:sys}. A base station (BS) is equipped with an $N$-antenna half-wavelength uniform linear array with element index $n=1,\ldots,N$. For an angle $\theta$ in radians from broadside, the steering vector has entries $[\ba(\theta)]_n=e^{j\pi d_n\sin\theta}$, $d_n=n-\frac{N+1}{2}$. It serves $K$ single-antenna users and senses $M$ point targets at angles $\theta_i$ with reflection coefficients $\alpha_i\in\mathbb{C}$. Here $i=1,\ldots,M$ indexes targets and $k=1,\ldots,K$ indexes users. We assume known channels and reflection coefficients, positive noise powers, and no clutter. The design angles come from a previous tracking step, and the effect of errors in them is studied in Section~\ref{sec:mismatch}. Let $L\ge K+N$ be the block length. Let $\mathbf S_C\in\mathbb C^{K\times L}$ and $\mathbf S_S\in\mathbb C^{N\times L}$ collect the data and sensing sequences. The columns of $\W_C$ are user beams $\w_k$, and those of $\W_S$ are sensing beams. The transmitted block $\X\in\mathbb C^{N\times L}$ is~\cite{LiuX20,Zhao24}
+\begin{equation}
+\X=\W_C\mathbf{S}_C+\W_S\mathbf{S}_S ,\label{eq:X}
+\end{equation}
+where $\W_C=[\w_1,\dots,\w_K]\in\mathbb{C}^{N\times K}$ and $\W_S\in\mathbb{C}^{N\times N}$ are the communication and sensing beamformers. The $K$ data streams and the $N$ sensing streams have orthogonal rows of unit power, so each row has squared norm $L$ and all cross terms vanish. Multiplying~\eqref{eq:X} by its Hermitian transpose and dividing by $L$ yields the transmit covariance
+\begin{equation}
+\Rx=\tfrac1L\X\X^H=\W_C\W_C^H+\W_S\W_S^H .\label{eq:R}
+\end{equation}
+User $k$ has channel $\h_k\in\mathbb{C}^N$ and noise power $\sigma_c^2$. Row $k$ of the downlink channel matrix $\mathbf H\in\mathbb C^{K\times N}$ is $\h_k^H$. Its signal-to-interference-plus-noise ratio (SINR) is~\cite{LiuX20,Zhao24}
+\begin{equation}
+\SINR_k=\frac{|\h_k^H\w_k|^2}{\sum_{u=1,\,u\neq k}^{K}|\h_k^H\w_u|^2+\|\h_k^H\W_S\|^2+\sigma_c^2}.\label{eq:sinr}
+\end{equation}
+Let $\mathbf A(\theta)$ denote the array response and $\mathbf Z_S$ the noise block with independent circular complex Gaussian entries of mean zero and variance $\sigma_s^2$. The received echo $\mathbf Y_S\in\mathbb C^{N\times L}$ is~\cite{Bekkerman06,Zhao24}
+\begin{equation}
+\mathbf{Y}_S=\textstyle\sum_{i=1}^M\alpha_i\mathbf{A}(\theta_i)\X+\mathbf{Z}_S,\quad \mathbf{A}(\theta)=\ba(\theta)\ba^H(\theta).\label{eq:echo}
+\end{equation}
+Let $\dot{\ba}(\theta)$ and $\Ad(\theta)$ denote the derivatives of $\ba(\theta)$ and $\mathbf A(\theta)$. Differentiation gives $[\dot{\ba}]_n=j\pi d_n\cos\theta\,[\ba]_n$ and $\Ad=\dot{\ba}\ba^H+\ba\dot{\ba}^H$. Thus the derivative of the mean echo with respect to $\theta_i$ is $\alpha_i\Ad(\theta_i)\X$. For a deterministic mean in white Gaussian noise, the Fisher information is $\frac{2}{\sigma_s^2}\Re$ of the inner products of the mean's derivatives~\cite{Slepian54,Kay93}. Using the Frobenius inner product $\tr(\mathbf U^H\mathbf V)$ of two matrices $\mathbf U,\mathbf V$ and $\X\X^H=L\Rx$, this gives the Fisher information matrix (FIM) $\F(\Rx)\in\mathbb R^{M\times M}$ of the angles, with target indices $i,j$~\cite{Bekkerman06,Zhao24}
+\begin{equation}
+[\F(\Rx)]_{ij}=\tfrac{2L}{\sigma_s^2}\Re\big\{\alpha_i^*\alpha_j\tr\big(\Ad(\theta_j)\Rx\Ad^H(\theta_i)\big)\big\}.\label{eq:fim}
+\end{equation}
+For a real vector $\mathbf z$ of length $M$, the quadratic form equals $2\|\sum_i z_i\alpha_i\Ad(\theta_i)\X\|_F^2/\sigma_s^2$. Hence $\F$ is positive semidefinite. The inner product gives symmetry, and the trace gives real linearity in $\Rx$. Its off-diagonal entries describe the coupling between targets. For $\F\succ\mathbf 0$, the variance of any unbiased estimate of $\theta_i$ is at least the Cram\'er-Rao bound (CRB)~\cite{Rao45,Kay93}
+\begin{equation}
+\CRB(\theta_i)=[\F^{-1}(\Rx)]_{ii}.\label{eq:crb}
+\end{equation}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.66\columnwidth]{fig_system_model.pdf}
+\caption{Monostatic ISAC system with $K$ users and $M$ targets.}\label{fig:sys}
+\end{figure}
+
+\subsection{Problem Formulation}\label{sec:form}
+The goal of the design is to estimate every target as accurately as its task requires. The task specifies the largest admissible cross-range position error $\ell_i$ of target $i$. At range $D_i>0$, projecting the estimated position onto the cross-range axis gives displacement $D_i\sin\delta$ for angular error $\delta$. Since $\sin\delta/\delta\to1$ as $\delta\to0$, the displacement is approximately $D_i\delta$. The admissible angle error is therefore $\delta_i\approx\ell_i/D_i$ in radians. We require a root-CRB $\sqrt{\CRB(\theta_i)}$ of at most $\delta_i$, that is, $\CRB(\theta_i)\le\varepsilon_i$ with $\varepsilon_i=\delta_i^2$.
+
+Table~\ref{tab:goal} gives three examples. The requirements of two targets differ if their tasks tolerate different position errors (first and second row) or if their ranges differ (first and third row). A distant target thus needs a tighter angular requirement only if its admissible position error is not larger in proportion. The requirement $\varepsilon_i$ is given by the task and does not depend on the beamformers. It is also distinct from the echo strength $|\alpha_i|^2$, which determines how difficult the requirement is to meet.
+
+\begin{table}[t]\centering\caption{Examples of Angular Requirements}\label{tab:goal}
+\begin{tabular}{@{}lccc@{}}\toprule
+Target & $\ell_i$ & $D_i$ & $\delta_i$\\ \midrule
+Drone near an airport & 8.7\,m & 1\,km & $0.5^\circ$\\
+Drone over open terrain & 17.5\,m & 1\,km & $1^\circ$\\
+Drone near an airport, close to the BS & 8.7\,m & 0.5\,km & $1^\circ$\\ \bottomrule
+\end{tabular}\end{table}
+
+User $k$ requires the SINR $\Gamma_k>0$ in linear units, and $P_T>0$ is the total transmit power. Let $\W=[\W_C,\W_S]\in\mathbb{C}^{N\times(K+N)}$ be the joint beamforming matrix, so that $\Rx=\W\W^H$. We restrict the design to $\F(\Rx)\succ\mathbf 0$ and assume that a feasible design exists. Dividing each CRB by its positive variance tolerance gives the following min-max problem
+\begin{subequations}\label{eq:M}
+\begin{align}
+\min_{\W}\ \max_{i=1,\dots,M}\ & \frac{\CRB(\theta_i)}{\varepsilon_i}\label{eq:M0}\\
+\text{s.t.}\ \ & \diag(\W\W^H)=\tfrac{P_T}{N}\mathbf{1},\label{eq:Ma}\\
+& \SINR_k\ge\Gamma_k,\quad k=1,\dots,K.\label{eq:Mb}
+\end{align}
+\end{subequations}
+The objective~\eqref{eq:M0} is the worst CRB measured in units of its requirement, which penalizes the largest relative violation. This ratio is where the goals enter the design. A value of one means that the target just reaches its goal, a smaller value is a margin, and a larger value is a violation. For two targets with equal CRBs, the one with the tighter requirement has the larger ratio, so the optimization directs power to it until the ratios are balanced or another target becomes the limiting one. Minimizing the largest CRB itself would instead treat an error of $0.7^\circ$ as equally harmful for a target that tolerates $1^\circ$ and for one that tolerates only $0.5^\circ$. The optimized variable $\W$ contains all user and sensing beamformers. Constraint~\eqref{eq:Ma} gives every antenna the power $P_T/N$. It is the uniform elemental power constraint of~\cite{Stoica07}, also used in~\cite{LiuX20,Zhao24}. Constraint~\eqref{eq:Mb} guarantees the service of each user. For equal $\varepsilon_i$ and equal $\Gamma_k$, problem~\eqref{eq:M} reduces to the robust CRB problem of~\cite{Zhao24}.
+
+To solve~\eqref{eq:M}, we first express the objective through the FIM. Substituting~\eqref{eq:crb} into~\eqref{eq:M} gives
+\begin{equation}
+\min_{\W}\ \max_{i=1,\dots,M}\ \frac{[\F^{-1}(\W\W^H)]_{ii}}{\varepsilon_i}\quad\text{s.t. }\eqref{eq:Ma},\eqref{eq:Mb}.\label{eq:M1}
+\end{equation}
+The FIM~\eqref{eq:fim} must be invertible, $\F\succ\mathbf{0}$, for the ordinary inverse in~\eqref{eq:crb} to exist. At this point, \cite{Zhao24} replaces the diagonal entries of $\F^{-1}$ by the bound $\lambda_{\max}(\F^{-1})=1/\lmin(\F)$ and maximizes $\lmin(\F)$. In contrast, we retain the exact diagonal entries $[\F^{-1}]_{ii}$.
+
+Next, we remove the inner maximization. The maximum of $M$ functions is at most $t$ if and only if each of them is at most $t$~\cite{Boyd04}. With the auxiliary variable $t$, \eqref{eq:M1} is equivalent to
+\begin{subequations}\label{eq:P}
+\begin{align}
+t^\star=\min_{t,\W}\ & t\label{eq:P0}\\
+\text{s.t.}\ \ & [\F^{-1}(\Rx)]_{ii}\le\varepsilon_it,\quad i=1,\dots,M,\label{eq:Pa}\\
+& \SINR_k\ge\Gamma_k,\quad k=1,\dots,K,\label{eq:Pb}\\
+& \diag(\Rx)=\tfrac{P_T}{N}\mathbf{1},\quad \Rx=\W\W^H,\label{eq:Pc}\\
+& \F(\Rx)\succ\mathbf{0}.\label{eq:Pd}
+\end{align}
+\end{subequations}
+The factor $t$ is dimensionless. If $t^\star\le1$, all CRB constraints hold at the prescribed tolerances. This condition alone does not guarantee the accuracy of an estimator. Otherwise $t^\star$ is the smallest common factor by which the $\varepsilon_i$ must be relaxed. Problem~\eqref{eq:P} is nonconvex, because $\Rx$ is quadratic in $\W$ and the SINR is a ratio of quadratic functions. Section~\ref{sec:method} shows that it can nevertheless be solved exactly.
+
+The solution of~\eqref{eq:P} is referred to as \emph{P-goal}, and its special case with equal $\varepsilon_i$ as \emph{P-exact}. Only the ratios between the $\varepsilon_i$ affect the design: scaling all of them by $c>0$ divides $t^\star$ by $c$ and leaves the beamformers optimal.
+
+
+\section{Exact Semidefinite Solution}\label{sec:method}
+\subsection{Semidefinite Reformulation}
+We first lift the beamformers. Let $\W_k=\w_k\w_k^H$, $\Q_k=\h_k\h_k^H$ and $\beta_k=\Gamma_k/(1+\Gamma_k)$. The desired power is $\tr(\Q_k\W_k)$. The total received power of user $k$ is $\tr(\Q_k\Rx)+\sigma_c^2$, and subtracting the desired power gives the denominator of~\eqref{eq:sinr}. Cross-multiplication and division by $1+\Gamma_k$ yield~\cite{Bengtsson99,LiuX20}
+\begin{equation}
+\tr(\Q_k\W_k)-\beta_k\tr(\Q_k\Rx)\ge\beta_k\sigma_c^2 .\label{eq:lsinr}
+\end{equation}
+By~\eqref{eq:R}, the residual covariance $\Rx-\sum_k\W_k$ equals $\W_S\W_S^H$ and is therefore positive semidefinite~\cite{LiuX20}:
+\begin{equation}
+\Rx-\textstyle\sum_{k=1}^K\W_k\succeq\mathbf{0}.\label{eq:psd}
+\end{equation}
+Conversely, if~\eqref{eq:psd} holds, the square root of the residual is a valid $\W_S$, and every $\W_k\succeq\mathbf{0}$ of rank one has the form $\w_k\w_k^H$. Problem~\eqref{eq:P} is therefore equivalent to
+\begin{subequations}\label{eq:L}
+\begin{align}
+\min_{t,\Rx,\{\W_k\}}\ & t\\
+\text{s.t.}\ \ & \eqref{eq:Pa},\ \eqref{eq:Pd},\ \diag(\Rx)=\tfrac{P_T}{N}\mathbf{1},\ \eqref{eq:lsinr},\ \eqref{eq:psd},\\
+& \W_k\succeq\mathbf{0},\ \rank(\W_k)=1,\ \ \forall k.\label{eq:Lr}
+\end{align}
+\end{subequations}
+All constraints are now linear or semidefinite in $(\Rx,\{\W_k\})$ except~\eqref{eq:Pa} and the rank.
+
+We next turn the CRB constraint into a linear matrix inequality (LMI). To treat~\eqref{eq:Pa} and~\eqref{eq:Pd} jointly, we extend the CRB to singular information matrices. For a real test vector $\x$ with entries $x_i$, define
+\begin{equation}
+\CRB_i(\Rx)=\sup_{\x\in\mathbb{R}^M}\big(2x_i-\x^T\F(\Rx)\x\big).\label{eq:var}
+\end{equation}
+Writing $\F=\F(\Rx)\succ\mathbf 0$, the expression in brackets equals $[\F^{-1}]_{ii}-(\x-\F^{-1}\e_i)^T\F(\x-\F^{-1}\e_i)$, where $\e_i$ is the $i$th column of $\I_M$, so~\eqref{eq:var} agrees with~\eqref{eq:crb}. If $\F$ has a null vector $\mathbf{v}$ with $v_i\neq0$, then $\x=s\mathbf{v}$, $s v_i\to\infty$, gives $\CRB_i=\infty$: target $i$ is not identifiable. As a supremum of functions that are affine in $\Rx$, $\CRB_i$ is convex and lower semicontinuous~\cite{Boyd04}. Finally, consider
+\begin{equation}
+\begin{bmatrix}\F(\Rx)&\e_i\\ \e_i^T&\varepsilon_it\end{bmatrix}\succeq\mathbf{0},\quad i=1,\dots,M.\label{eq:lmi}
+\end{equation}
+The quadratic form of~\eqref{eq:lmi} at $(-\x,1)$ is $\x^T\F\x-2x_i+\varepsilon_it$, and at $(\x,0)$ it is $\x^T\F\x\ge0$. Every vector with a nonzero last coordinate can be scaled to have last coordinate one. Hence~\eqref{eq:lmi} holds if and only if $\CRB_i\le\varepsilon_it$ for all $i$, and then $\F\succ\mathbf{0}$, because a null vector would make some $\CRB_i$ infinite. This is the Schur complement for a possibly singular block~\cite{Albert69}. 
+
+Replacing~\eqref{eq:Pa} and~\eqref{eq:Pd} by~\eqref{eq:lmi} and dropping $\rank(\W_k)=1$ gives the semidefinite program (SDP)~\cite{Luo10}
+\begin{subequations}\label{eq:sdp}
+\begin{align}
+\min_{t,\Rx,\{\W_k\}}\ & t\\
+\text{s.t.}\ \ & \begin{bmatrix}\F(\Rx)&\e_i\\ \e_i^T&\varepsilon_it\end{bmatrix}\succeq\mathbf{0},\ \ i=1,\dots,M,\\
+& \tr(\Q_k\W_k)-\beta_k\tr(\Q_k\Rx)\ge\beta_k\sigma_c^2,\ \forall k,\\
+& \diag(\Rx)=\tfrac{P_T}{N}\mathbf{1},\\
+& \Rx-\textstyle\sum_{k=1}^K\W_k\succeq\mathbf{0},\quad \W_k\succeq\mathbf{0},\ \forall k.
+\end{align}
+\end{subequations}
+An SDP minimizes a linear objective under affine equalities and LMIs. We solve~\eqref{eq:sdp} by a primal-dual interior-point method, which updates primal and dual variables through linearized optimality conditions while maintaining cone interiority~\cite{Boyd04}.
+Let $\mathcal{C}$ denote the set of $(\Rx,\{\W_k\})$ that satisfy $\diag(\Rx)=(P_T/N)\mathbf 1$, \eqref{eq:lsinr}, \eqref{eq:psd} and $\W_k\succeq\mathbf{0}$. It is convex, and it is closed by continuity of the affine maps. It is bounded, hence compact, because $\Rx\succeq\W_k\succeq\mathbf{0}$ and $\tr\Rx=P_T$.
+
+\begin{proposition}[The relaxation is tight]\label{prop:tight}
+Let $(\Rx,\{\W_k\})\in\mathcal{C}$ and $\Gamma_k>0$. Construct $\W_C$ from the following beams and factor the residual to obtain $\W_S$. The beamformers
+\begin{equation}
+\w_k=\frac{\W_k\h_k}{\sqrt{\h_k^H\W_k\h_k}},\qquad \W_S\W_S^H=\Rx-\W_C\W_C^H\label{eq:rec}
+\end{equation}
+exist, have the covariance $\Rx$, and satisfy~\eqref{eq:Pb} and~\eqref{eq:Pc}. Hence~\eqref{eq:sdp} and~\eqref{eq:P} have the same optimal value.
+\end{proposition}
+\begin{proof}
+The construction follows~\cite{LiuX20}. By~\eqref{eq:lsinr}, $\h_k^H\W_k\h_k\ge\beta_k\sigma_c^2>0$. For any $\mathbf{v}$, the Cauchy-Schwarz inequality gives $|\mathbf{v}^H\W_k\h_k|^2\le(\mathbf{v}^H\W_k\mathbf{v})(\h_k^H\W_k\h_k)$, so $\w_k\w_k^H\preceq\W_k$. With~\eqref{eq:psd}, $\Rx-\W_C\W_C^H\succeq\Rx-\sum_k\W_k\succeq\mathbf{0}$, and $\W_S$ exists. The covariance is unchanged, and so are all CRBs and received powers. Since $|\h_k^H\w_k|^2=\h_k^H\W_k\h_k$, \eqref{eq:lsinr} still holds. Conversely, every feasible point of~\eqref{eq:P} gives a feasible point of~\eqref{eq:sdp}.
+\end{proof}
+
+\begin{remark}\label{rem:corr}
+The residual constraint~\eqref{eq:psd} enforces the covariance decomposition used in~\cite{LiuX20}. To isolate its effect, Section~\ref{sec:conv} compares the complete formulation with a relaxation that omits this constraint. A positive semidefinite total covariance alone need not admit the desired decomposition.
+\end{remark}
+
+\subsection{Joint Beamformer Design}
+Algorithm~\ref{alg:goal} summarizes the implementation of P-goal. Before optimization, the target estimates specify the coefficients of the linear map $\Rx\mapsto\F(\Rx)$. The numerical FIM becomes available once the SDP returns a covariance.
+
+For recovery, let $\mathbf U$ and $\mathbf D$ denote the unitary eigenvector matrix and diagonal eigenvalue matrix, respectively. Write the residual as $\mathbf S=\Rx^\star-\W_C\W_C^H=\mathbf U\mathbf D\mathbf U^H$. Proposition~\ref{prop:tight} gives $\mathbf D\succeq\mathbf 0$. Thus $\W_S=\mathbf U\mathbf D^{1/2}$ satisfies $\W_S\W_S^H=\mathbf U\mathbf D\mathbf U^H=\mathbf S$. In floating-point arithmetic, we set negative eigenvalues within numerical tolerance to zero and reject larger violations.
+
+\begin{algorithm}[t]
+\caption{Requirement-Weighted ISAC Beamforming}\label{alg:goal}
+\footnotesize
+\textbf{Input:} Array size $N$, block length $L$, user count $K$, and target count $M$.\par
+\hspace*{1em}Total transmit power $P_T$ and SINR thresholds $\{\Gamma_k\}_{k=1}^K$.\par
+\hspace*{1em}Estimated downlink channel matrix $\mathbf H$.\par
+\hspace*{1em}Target angles, coefficients, and tolerances $\{\theta_i,\alpha_i,\delta_i\}_{i=1}^M$.\par
+\hspace*{1em}Communication and sensing noise powers $\sigma_c^2$ and $\sigma_s^2$.\par
+\textbf{Output:} Joint beamformer $\W$ and optimal value $t^\star$ for a feasible instance.\par
+\textbf{Steps:}
+\begin{algorithmic}[1]
+\STATE Set $\varepsilon_i=\delta_i^2$ in squared radians. Form the map $\F(\cdot)$ using~\eqref{eq:fim}.
+\STATE Compute $\Q_k=\h_k\h_k^H$ and $\beta_k=\Gamma_k/(1+\Gamma_k)$ for each user.
+\STATE Solve~\eqref{eq:sdp} for $t^\star$, $\Rx^\star$, and $\{\W_k^\star\}_{k=1}^K$. Stop if no feasible solution is available.
+\STATE Recover each $\w_k$ by~\eqref{eq:rec} and form $\W_C=[\w_1,\ldots,\w_K]$.
+\STATE With eigenvectors in $\mathbf U$ and eigenvalues on the diagonal of $\mathbf D$, factor $\Rx^\star-\W_C\W_C^H=\mathbf U\mathbf D\mathbf U^H$ and set $\W_S=\mathbf U\mathbf D^{1/2}$.
+\STATE Form $\W=[\W_C,\W_S]$. Verify~\eqref{eq:Pa}--\eqref{eq:Pd} using $\Rx=\W\W^H$ before returning $\W$ and $t^\star$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Worst-Case Loss of Eigenvalue Surrogates}\label{sec:loss}
+\begin{proposition}[Bounds on the surrogates]\label{prop:loss}
+For $\F\succ\mathbf{0}$ and every $i$,
+\begin{equation}
+\tfrac{1}{[\F]_{ii}}\le[\F^{-1}]_{ii}\le\tfrac{1}{\lmin(\F)}\le M\max_j[\F^{-1}]_{jj}.\label{eq:chain}
+\end{equation}
+For positive definite matrices, the superscript $1/2$ denotes the positive definite square root. Let $\E=\diag(\varepsilon_1,\dots,\varepsilon_M)$, and let $t^{\rm eig}$ and $t^{\rm w}$ be the values of $\max_i\CRB(\theta_i)/\varepsilon_i$ reached over $\mathcal{C}$ by $\max\lmin(\F)$ and by $\max\lmin(\E^{1/2}\F\E^{1/2})$. Then
+\begin{equation}
+t^{\rm eig}\le M\,\frac{\max_i\varepsilon_i}{\min_i\varepsilon_i}\,t^\star,\qquad t^{\rm w}\le M\,t^\star .\label{eq:lossb}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The first inequality is~\eqref{eq:var} at $\x=\e_i/[\F]_{ii}$. The second follows by bounding the Rayleigh quotient of $\F^{-1}$ at the unit vector $\e_i$ by its largest eigenvalue~\cite{Zhao24}. The third holds since $\lambda_{\max}(\F^{-1})\le\tr(\F^{-1})$. Let $\tilde\F=\E^{1/2}\F\E^{1/2}$, so that $[\tilde\F^{-1}]_{ii}=\CRB(\theta_i)/\varepsilon_i$. Applying~\eqref{eq:chain} to $\tilde\F$ at the design with the largest $\lmin(\tilde\F)$ gives $t^{\rm w}\le1/\max\lmin(\tilde\F)$. At the P-goal design, $1/\lmin(\tilde\F)\le Mt^\star$, so $t^{\rm w}\le Mt^\star$. The same argument with $\F$ gives $\max_i\CRB(\theta_i)\le M\min_{\mathcal C}\max_i\CRB(\theta_i)\le M\max_i\varepsilon_i\,t^\star$ for the design with the largest $\lmin(\F)$. Dividing by $\min_i\varepsilon_i$ completes the proof.
+\end{proof}
+For equal requirements, both designs are within a factor $M$ of the optimum. For unequal requirements, let $\rho=\max_i\delta_i/\min_i\delta_i$. The guarantee of the design in~\cite{Zhao24} degrades as $\rho^2$, whereas the guarantee of its weighted version does not depend on $\rho$.
+
+\section{Sensitivity to the Requirements}\label{sec:price}
+This section characterizes how each accuracy requirement affects the optimum. We write $t^\star(\beps)$ to stress the dependence on the requirements $\beps=(\varepsilon_1,\dots,\varepsilon_M)>\mathbf{0}$. Let $\blam=(\lambda_1,\ldots,\lambda_M)^T$ denote the weights in the probability simplex $\Delta_M=\{\blam\ge\mathbf{0}:\sum_i\lambda_i=1\}$, and assume that $\mathcal{C}$ contains a design with $\F\succ\mathbf{0}$. Then $t^\star(\beps)$ is attained, since $\mathcal{C}$ is compact and the CRBs are lower semicontinuous, and $0<t^\star(\beps)<\infty$. Terms with $\lambda_i=0$ are read as zero.
+
+\subsection{Prices of the Requirements}
+\begin{proposition}[Prices of the requirements]\label{prop:price}
+(a) The function $f(\beps)=1/t^\star(\beps)$ is concave, nondecreasing, and $f(c\beps)=cf(\beps)$ for $c>0$.
+
+(b) For every $\beps$ there is a price vector $\blam^\star\in\Delta_M$ such that, for all other requirements $\beps'>\mathbf{0}$,
+\begin{equation}
+t^\star(\beps')\ \ge\ \frac{t^\star(\beps)}{\sum_i\lambda_i^\star\,\varepsilon_i'/\varepsilon_i}.\label{eq:rule}
+\end{equation}
+
+(c) The price vectors in (b) are exactly the maximizers of
+\begin{equation}
+t^\star(\beps)=\max_{\blam\in\Delta_M}\varphi(\blam),\quad \varphi(\blam)=\min_{\mathcal{C}}\sum_{i=1}^M\lambda_i\frac{\CRB_i(\Rx)}{\varepsilon_i},\label{eq:dual}
+\end{equation}
+and $\lambda_i^\star>0$ implies $\CRB_i=\varepsilon_it^\star$ at every optimal design. If $\blam^\star$ is unique, then
+\begin{equation}
+\frac{\partial\ln t^\star}{\partial\ln\varepsilon_i}=-\lambda_i^\star .\label{eq:elastic}
+\end{equation}
+\end{proposition}
+\begin{proof}
+(a) Let $\Rx$ and $\Rx'$ be optimal for $\beps$ and $\beps'$, $s=f(\beps)$, $s'=f(\beps')$, $\eta\in(0,1)$ and $\bar\eta=1-\eta$. With $\sigma=\eta s+\bar\eta s'$, the design $(\eta s\Rx+\bar\eta s'\Rx')/\sigma$, with the $\W_k$ combined in the same way, is in $\mathcal{C}$. Since $\CRB_i$ is convex, $\CRB_i(\Rx)\le\varepsilon_i/s$ and $\CRB_i(\Rx')\le\varepsilon_i'/s'$, its CRB for target $i$ is at most $(\eta\varepsilon_i+\bar\eta\varepsilon_i')/\sigma$. Hence $f(\eta\beps+\bar\eta\beps')\ge\sigma$. The other two claims follow from~\eqref{eq:Pa}.
+
+(b) A finite concave function on an open set has a supergradient $\g$ at $\beps$~\cite{Rockafellar70}, meaning that $f(\beps')\le f(\beps)+\g^T(\beps'-\beps)$. Taking $\beps'=c\beps$ with $c>1$ and with $c<1$ gives $\g^T\beps=f(\beps)$, so $f(\beps')\le\g^T\beps'$. Since $f$ is nondecreasing, $\g\ge\mathbf{0}$. Then $\lambda_i^\star=g_i\varepsilon_it^\star(\beps)$ is in $\Delta_M$, and $f(\beps')\le\g^T\beps'$ is~\eqref{eq:rule}.
+
+(c) For any $\blam\in\Delta_M$, an optimal design shows $\varphi(\blam)\le t^\star$. Let $\blam^\star$ be as in (b) and let $\Rx$ be a design in $\mathcal{C}$ with finite CRBs. Choosing $\varepsilon_i'=\CRB_i(\Rx)$ gives $t^\star(\beps')\le1$, and~\eqref{eq:rule} becomes $\sum_i\lambda_i^\star\CRB_i(\Rx)/\varepsilon_i\ge t^\star(\beps)$. Designs with an infinite CRB are limits of mixtures with a design with $\F\succ\mathbf{0}$, and convexity extends the inequality to them. Thus $\varphi(\blam^\star)=t^\star$. Conversely, let $\varphi(\blam)=t^\star(\beps)$ and let $\Rx'$ be optimal for $\beps'$. Then $t^\star(\beps)\le\sum_i\lambda_i\CRB_i(\Rx')/\varepsilon_i\le t^\star(\beps')\sum_i\lambda_i\varepsilon_i'/\varepsilon_i$, which is~\eqref{eq:rule}. At an optimal design, $t^\star\le\sum_i\lambda_i^\star\CRB_i/\varepsilon_i\le t^\star$, so $\CRB_i=\varepsilon_it^\star$ if $\lambda_i^\star>0$. Finally, $\g\mapsto\blam^\star$ is one-to-one. If $\blam^\star$ is unique, so is $\g$, $f$ is differentiable at $\beps$~\cite{Rockafellar70}, and $\partial\ln f/\partial\ln\varepsilon_i=\varepsilon_ig_i/f=\lambda_i^\star$.
+\end{proof}
+By~\eqref{eq:elastic}, relaxing $\varepsilon_i$ by $1\,\%$ lowers $t^\star$ by about $\lambda_i^\star\,\%$, so $\lambda_i^\star$ can be interpreted as the price of requirement $i$. The bound~\eqref{eq:rule} is global and requires a single solved instance. For example, if every $\varepsilon_i$ is relaxed by a factor $a_i$, the requirements can be met only if $\sum_i\lambda_i^\star a_i\ge t^\star$. Equation~\eqref{eq:dual} also shows that the min-max design is a weighted-sum design whose weights are found by the optimization itself.
+
+\subsection{Optimality Certificate}
+The following bound shows how close a computed design is to the optimum, without solving a second problem. Take any weights $\blam\in\Delta_M$ and test vectors $\x_i\in\mathbb{R}^M$, and define $\mathbf C_i=\sum_{m=1}^M[\x_i]_m\alpha_m\Ad(\theta_m)$. Expanding~\eqref{eq:fim} and cycling the trace gives $\x_i^T\F(\Rx)\x_i=(2L/\sigma_s^2)\tr(\mathbf C_i^H\mathbf C_i\Rx)$. The Hermitian matrix
+\begin{equation}
+\G=\frac{2L}{\sigma_s^2}\sum_{i=1}^M\frac{\lambda_i}{\varepsilon_i}\mathbf C_i^H\mathbf C_i\label{eq:G}
+\end{equation}
+therefore satisfies $\tr(\G\Rx)=\sum_i\frac{\lambda_i}{\varepsilon_i}\x_i^T\F(\Rx)\x_i$.
+\begin{proposition}[Certificate]\label{prop:cert}
+Let $\G$ be given by~\eqref{eq:G}, let $\bnu\in\mathbb{R}^N$ and $\bmu\in\mathbb R^K$ with $\bmu\ge\mathbf{0}$, and let $\mathbf{B}=\diag(\bnu)+\sum_j\mu_j\beta_j\Q_j-\G$. If $\mathbf{B}\succeq\mathbf{0}$ and $\mathbf{B}-\mu_k\Q_k\succeq\mathbf{0}$ for all $k$, then
+\begin{equation}
+t^\star\ \ge\ 2\sum_{i=1}^M\frac{\lambda_i}{\varepsilon_i}[\x_i]_i-\frac{P_T}{N}\sum_{n=1}^N\nu_n+\sigma_c^2\sum_{k=1}^K\mu_k\beta_k .\label{eq:cert}
+\end{equation}
+\end{proposition}
+\begin{proof}
+From~\eqref{eq:dual} and~\eqref{eq:var}, $t^\star\ge2\sum_i\frac{\lambda_i}{\varepsilon_i}[\x_i]_i-\max_{\mathcal{C}}\tr(\G\Rx)$. For any element of $\mathcal{C}$ let $\mathbf{S}=\Rx-\sum_k\W_k\succeq\mathbf{0}$. Adding the nonnegative terms $\mu_k[\tr(\Q_k\W_k)-\beta_k\tr(\Q_k\Rx)-\beta_k\sigma_c^2]$ and the zero term $\sum_n\nu_n(\frac{P_T}{N}-[\Rx]_{nn})$ to $\tr(\G\Rx)$ gives
+\begin{equation*}
+\begin{aligned}
+\tr(\G\Rx)\le{}&\tfrac{P_T}{N}\textstyle\sum_n\nu_n-\sigma_c^2\sum_k\mu_k\beta_k\\
+&-\tr(\mathbf{B}\mathbf{S})-\textstyle\sum_k\tr\big((\mathbf{B}-\mu_k\Q_k)\W_k\big),
+\end{aligned}
+\end{equation*}
+where both subtracted traces are nonnegative. Indeed, for positive semidefinite matrices $\mathbf U,\mathbf V$, cyclic permutation gives $\tr(\mathbf U\mathbf V)=\tr(\mathbf U^{1/2}\mathbf V\mathbf U^{1/2})\ge0$. Dropping these terms yields~\eqref{eq:cert}.
+\end{proof}
+We take $\blam$, $\x_i$, $\bnu$ and $\bmu$ from the dual variables of the solver and, if rounding makes a matrix slightly indefinite, increase every entry of $\bnu$ by at least the magnitude of the most negative eigenvalue across the certificate matrices. This adds the same shift to each eigenvalue. The bound is then computed with matrix products and eigenvalues only. Let $b$ denote this lower bound and $u=\max_i\CRB_i/\varepsilon_i$ the objective evaluated at the computed covariance. For a feasible design, $b\le t^\star\le u$. We report the signed relative gap $(u-b)/u$ and assess feasibility separately.
+
+\subsection{Inactive Requirements}
+We call a requirement inactive if removing it leaves the optimal value unchanged. The following result states exactly when this occurs. Let $t_{-i}$ be the optimal value of~\eqref{eq:P} without the accuracy constraint of target $i$, with the CRBs of the others read as in~\eqref{eq:var}, and let
+\begin{equation}
+c_i=\min_{\mathcal{C}}\big\{\CRB_i(\Rx):\ \CRB_j(\Rx)\le\varepsilon_jt_{-i},\ j\ne i\big\}\label{eq:ci}
+\end{equation}
+be the best accuracy of target $i$ among the designs that are optimal for the others. We assume $M\ge2$ and $c_i<\infty$.
+\begin{proposition}[Inactive requirement]\label{prop:free}
+Requirement $i$ is inactive if and only if its tolerance reaches a threshold:
+\begin{equation}
+t^\star=t_{-i}\ \Longleftrightarrow\ \varepsilon_i\ge\frac{c_i}{t_{-i}}.\label{eq:free}
+\end{equation}
+Moreover, $\lambda_i^\star=0$ if $\varepsilon_i>c_i/t_{-i}$, and $\lambda_i^\star>0$ if $\varepsilon_i<c_i/t_{-i}$.
+\end{proposition}
+\begin{proof}
+One more constraint cannot improve the optimum, so $t^\star\ge t_{-i}$. If $\varepsilon_i\ge c_i/t_{-i}$, the minimizer of~\eqref{eq:ci} satisfies all constraints~\eqref{eq:Pa} with $t=t_{-i}$, so $t^\star=t_{-i}$. Conversely, if $t^\star=t_{-i}$, an optimal design of~\eqref{eq:P} is feasible in~\eqref{eq:ci}, so $c_i\le\CRB_i\le\varepsilon_it_{-i}$.
+
+For the prices, change only $\varepsilon_i$ to $a\varepsilon_i$ in~\eqref{eq:rule}: $t^\star(\beps')\ge t^\star(\beps)/(1+\lambda_i^\star(a-1))$. If $\varepsilon_i>c_i/t_{-i}$, then $t^\star(\beps')=t^\star(\beps)=t_{-i}$ for some $a<1$, which requires $\lambda_i^\star=0$. If $\varepsilon_i<c_i/t_{-i}$, choose $a>1$ with $a\varepsilon_i\ge c_i/t_{-i}$. Then $t^\star(\beps')=t_{-i}<t^\star(\beps)$, which requires $\lambda_i^\star>0$.
+\end{proof}
+\begin{corollary}[Critical ratio]\label{cor:rho}
+For a reference angular tolerance $\delta_0>0$ and ratio $\rho\ge1$, let target $i$ require $\delta_0$ and all others $\rho\delta_0$. Let $\tau$ and $\kappa_i\delta_0^2$ be the values of $t_{-i}$ and $c_i$ for $\rho=1$. The requirement of target $i$ is inactive if and only if
+\begin{equation}
+\rho\le\rho_c=\sqrt{\tau/\kappa_i}.\label{eq:rhoc}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Scaling the other requirements by $\rho^2$ gives $t_{-i}=\tau/\rho^2$. The constraints in~\eqref{eq:ci} are then $\CRB_j\le\rho^2\delta_0^2\,\tau/\rho^2=\delta_0^2\tau$, so $c_i=\kappa_i\delta_0^2$ does not depend on $\rho$. By~\eqref{eq:free}, the requirement is inactive if and only if $\delta_0^2\ge\kappa_i\delta_0^2\rho^2/\tau$.
+\end{proof}
+Two SDPs that do not involve $\rho$ therefore predict at which ratio the tight requirement becomes active in the objective. If $\rho_c>1$, target $i$ can have the tightest requirement and still be served at no cost.
+
+\subsection{Price Iteration and Complexity}\label{sec:priceit}
+We use a multiplicative update to check the direct solution. Initialize $\lambda_i=1/M$. At each iteration, introduce an upper bound $r_i$ on $\CRB_i/\varepsilon_i$ by replacing $t$ with $r_i$ in the $i$th LMI of~\eqref{eq:lmi}. Minimize $\sum_i\lambda_i r_i$ over these constraints and $\mathcal C$. Positive weights force equality in every bound. By~\eqref{eq:dual}, the weighted mean is a lower bound on $t^\star$, and the largest $r_i$ is an upper bound. Set
+\[
+\lambda_i\leftarrow\frac{\lambda_i r_i}{\sum_j\lambda_j r_j}.
+\]
+The denominator normalizes the new weights to sum to one. Targets above the weighted mean gain weight. We use this iteration as a numerical check and make no convergence claim. Each step requires one SDP. The direct formulation has $K+1$ Hermitian matrix variables of order $N$ and $M$ information LMIs of order $M+1$. Each eigenvalue surrogate replaces these LMIs with one of order $M$, since a symmetric matrix has minimum eigenvalue at least a scalar precisely when subtracting that scalar times the identity leaves a positive semidefinite matrix. 

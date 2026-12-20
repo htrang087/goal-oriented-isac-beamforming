@@ -1,0 +1,28 @@
+\documentclass[journal,10pt]{IEEEtran}
+\let\proof\relax\let\endproof\relax
+\usepackage{algorithm,algorithmic}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor,cite,booktabs,url}
+\renewcommand{\citedash}{-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\urlstyle{same}
+\newcommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\Rx}{\mathbf{R}_X}\newcommand{\F}{\mathbf{F}}\newcommand{\W}{\mathbf{W}}\newcommand{\X}{\mathbf{X}}
+\newcommand{\h}{\mathbf{h}}\newcommand{\w}{\mathbf{w}}\newcommand{\e}{\mathbf{e}}\newcommand{\x}{\mathbf{x}}\newcommand{\y}{\mathbf{y}}
+\newcommand{\Q}{\mathbf{Q}}\newcommand{\I}{\mathbf{I}}\newcommand{\E}{\mathbf{E}}\newcommand{\G}{\mathbf{G}}
+\newcommand{\Ad}{\dot{\mathbf{A}}}\newcommand{\ba}{\mathbf{a}}\newcommand{\blam}{\boldsymbol{\lambda}}\newcommand{\bnu}{\boldsymbol{\nu}}\newcommand{\bmu}{\boldsymbol{\mu}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}\newcommand{\g}{\mathbf{g}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\diag}{\operatorname{diag}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\CRB}{\mathrm{CRB}}\newcommand{\SINR}{\mathrm{SINR}}\newcommand{\lmin}{\lambda_{\min}}
+\renewcommand{\Re}{\operatorname{Re}}
+\newtheorem{proposition}{Proposition}\newtheorem{corollary}{Corollary}\newtheorem{remark}{Remark}
+\renewcommand{\topfraction}{0.92}\renewcommand{\dbltopfraction}{0.92}\renewcommand{\textfraction}{0.06}\renewcommand{\floatpagefraction}{0.85}\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{dbltopnumber}{3}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\newcommand{\panel}[3]{\begin{minipage}[t]{#1}\centering\includegraphics[width=\linewidth]{../figures/#2.pdf}\\[-0.5mm]{\footnotesize (#3)}\end{minipage}}
+\setcounter{dbltopnumber}{3}\renewcommand{\dbltopfraction}{0.99}\renewcommand{\textfraction}{0.01}\renewcommand{\dblfloatpagefraction}{0.85}
+\begin{document}
+\input{front}
+\input{theory}
+\input{results}
+\input{refs}
+\end{document}

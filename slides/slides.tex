@@ -1,0 +1,164 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}\usepackage{amsmath,booktabs,graphicx}
+\definecolor{ink}{RGB}{25,40,70}\definecolor{acc}{RGB}{0,89,179}\definecolor{hot}{RGB}{190,80,0}
+\setbeamercolor{frametitle}{fg=ink}\setbeamercolor{structure}{fg=acc}\setbeamercolor{normal text}{fg=black!88}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vspace{3mm}\insertframetitle\par\vspace{-1mm}{\color{acc}\rule{\textwidth}{0.8pt}}}
+\setbeamertemplate{footline}{\hfill\footnotesize\color{black!55}\insertframenumber\hspace{4mm}\vspace{2mm}}
+\newcommand{\F}{\mathbf F}\newcommand{\R}{\mathbf R}\newcommand{\W}{\mathbf W}\newcommand{\key}[1]{{\color{hot}\textbf{#1}}}
+\newcommand{\msg}[1]{\vfill{\color{ink}\textbf{#1}}}
+\newcommand{\src}[1]{\par{\footnotesize\color{black!55}#1}}
+\title{Goal-Oriented Multi-Target ISAC Beamforming}\subtitle{Exact Min-Max CRB Optimization}
+\author{Ta Thi Huyen Trang (V202603393)}\institute{ELEC5130 Optimization for Communication Systems, VinUniversity}\date{Final project, 4 January 2027}
+\newcommand{\panel}[3]{\begin{minipage}[t]{#1}\centering\includegraphics[width=\linewidth]{../figures/slides/#2.pdf}\\[-1.5mm]{\scriptsize #3}\end{minipage}}
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{One waveform must serve users and unequal targets}
+\begin{columns}[c]\column{0.56\textwidth}
+\begin{itemize}\setlength\itemsep{3mm}
+\item One base station sends data \emph{and} estimates target angles with the same power
+\item Accuracy limit of target $i$: the Cram\'er-Rao bound, $\mathrm{CRB}_i$
+\item Goals come from the task: a drone near an airport may be off by 8.7\,m, one over open terrain by 17.5\,m; at 1\,km this is $0.5^\circ$ and $1^\circ$
+\end{itemize}\vspace{4mm}
+\key{Research question.} What is the best requirement-weighted worst-target CRB under SINR and power constraints, how much does a surrogate lose, and \emph{which requirement actually limits the system}?
+\column{0.42\textwidth}\includegraphics[width=\textwidth]{../paper/fig_system_model.pdf}
+\end{columns}\end{frame}
+
+\begin{frame}{Model: minimize the worst CRB relative to its requirement}
+\vspace{-2mm}
+\[\begin{aligned}t^\star=\min_{t,\{\mathbf w_k\},\W_S}\ &t\\[-1mm]
+\text{s.t. }\ &\mathrm{CRB}_i=[\F^{-1}(\R)]_{ii}\le\varepsilon_i\,t &&\text{accuracy goal of target }i,\ \varepsilon_i=\delta_i^2\\
+&\mathrm{SINR}_k\ge\Gamma_k &&\text{service of user }k\\
+&\operatorname{diag}(\R)=\tfrac{P_T}{N}\mathbf 1 &&\text{equal power per antenna}\end{aligned}\]
+\begin{itemize}\setlength\itemsep{1.5mm}
+\item \textbf{Variables:} user beamformers $\mathbf w_k$, sensing beamformer $\W_S$; $\R=\sum_k\mathbf w_k\mathbf w_k^H+\W_S\W_S^H$
+\item \textbf{$t^\star\le1$:} every goal is met. \textbf{$t^\star>1$:} common factor by which the goals must relax
+\item \textbf{Assumptions:} known channels, design angles and reflection coefficients; no clutter
+\end{itemize}\msg{The full matrix $\F$ keeps the coupling between targets.}
+\src{Model: Zhao et al., IEEE WCL 2024 [4]. Requirements $\varepsilon_i$: this project.}\end{frame}
+
+\begin{frame}{Method: an exact SDP, and a price for each requirement}
+\begin{columns}[T]\column{0.49\textwidth}
+\textbf{Exact reformulation (interim)}
+\begin{enumerate}\setlength\itemsep{1mm}
+\item Lift: $\W_k=\mathbf w_k\mathbf w_k^H$, SINR becomes linear
+\item Schur: $\begin{bmatrix}\F(\R)&\mathbf e_i\\\mathbf e_i^T&\varepsilon_it\end{bmatrix}\succeq0$
+\item Keep $\R-\sum_k\W_k\succeq0$, missing in [4]
+\item Drop the rank constraint: \key{no loss}
+\end{enumerate}
+\column{0.49\textwidth}
+\textbf{Prices (new)}
+\[t^\star=\max_{\lambda\ge0,\ \sum\lambda_i=1}\ \min_{\R}\ \sum_i\lambda_i\frac{\mathrm{CRB}_i}{\varepsilon_i}\]
+\begin{itemize}\setlength\itemsep{1mm}
+\item Relaxing $\varepsilon_i$ by 1\,\% lowers $t^\star$ by $\lambda_i^\star$\,\%
+\item One design bounds all others:\\[1mm] $t^\star(\varepsilon')\ge t^\star(\varepsilon)\big/\sum_i\lambda_i^\star\varepsilon_i'/\varepsilon_i$
+\item Gives an optimality certificate without a second solver
+\end{itemize}\end{columns}\end{frame}
+
+\begin{frame}{Reproduction: equal goals match [4], unequal goals break it}
+\centering\panel{0.44\textwidth}{fig_bars_a}{(a)}\hfill\panel{0.525\textwidth}{fig_bars_b}{(b)}\par
+\raggedright\vspace{1mm}
+\begin{itemize}\setlength\itemsep{0.5mm}
+\item \textbf{(a) Reproduced:} all but B.A.\ agree with Fig.~3 of [4]
+\item \textbf{(b) Mine:} with goals $0.5^\circ,1^\circ,1^\circ$, P-eig misses the first; the boxed designs meet all
+\end{itemize}\src{[4] Z. Zhao et al., IEEE WCL 2024, pp. 889-893. B.A.: settings not published. Others: backup slide.}\end{frame}
+
+\begin{frame}{Main result: ignoring the goals costs up to 7.5 dB on average}
+\centering\includegraphics[width=0.98\textwidth]{../figures/slides/fig_main_legend.pdf}\\[0.5mm]\panel{0.325\textwidth}{fig_main_a}{(a) $\Delta=2.75^\circ$}\hfill\panel{0.325\textwidth}{fig_main_b}{(b) $\Delta=7^\circ$}\hfill\panel{0.325\textwidth}{fig_main_c}{(c) $\Delta=20^\circ$}\par
+\raggedright\vspace{1mm}
+\begin{itemize}\setlength\itemsep{0.5mm}
+\item \textbf{Goals:} P-eig [4] and P-exact lose 7 to 7.5\,dB; with weights, 0.6\,dB
+\item \textbf{Coupling:} ignoring it costs up to 8\,dB, but only inside the beamwidth
+\end{itemize}\src{One target needs $0.5^\circ$, the others $\rho\cdot0.5^\circ$; only $\rho$ changes; 20 channels per point.}\end{frame}
+
+\begin{frame}{Why: a tight goal can be free, and we can predict when}
+\centering\panel{0.32\textwidth}{fig_free_a}{(a) critical ratio}\hfill\panel{0.32\textwidth}{fig_free_b}{(b) $\Delta=2.75^\circ$}\hfill\panel{0.32\textwidth}{fig_free_c}{(c) $\Delta=7^\circ$}\par
+\raggedright\vspace{1mm}
+\begin{itemize}\setlength\itemsep{0.5mm}
+\item \textbf{New condition:} goal $i$ costs nothing if and only if $\varepsilon_i\ge c_i/t_{-i}$, here $\rho\le\rho_c$. Two SDPs give $\rho_c$
+\item $\Delta=2.75^\circ$: the weak middle target limits the system. $\Delta=7^\circ$: the tight target pays from the start
+\end{itemize}\end{frame}
+
+\begin{frame}{Validation: feasible, converged and certified}
+\centering\includegraphics[width=0.47\textwidth]{../figures/slides/fig_convergence.pdf}\par
+\raggedright\vspace{1mm}\begin{itemize}\setlength\itemsep{0.5mm}
+\item \textbf{Feasible:} 3900 of 3900 designs; worst SINR shortfall $9\cdot10^{-7}$\,dB
+\item \textbf{Optimal:} certified gap at most $7.4\cdot10^{-10}$ for all 780 P-goal designs
+\item \textbf{Price rule:} 9360 predictions, no violation
+\end{itemize}\end{frame}
+
+\begin{frame}{Demo: tighten one goal, $\delta_1:1^\circ\rightarrow0.5^\circ$}
+\centering\includegraphics[width=\textwidth]{../figures/fig_demo.pdf}\par
+\raggedright\vspace{1mm}\begin{itemize}\setlength\itemsep{0.5mm}
+\item Power moves to target 1; targets 2 and 3 give up accuracy ($0.50^\circ\rightarrow0.57^\circ$); users keep 15\,dB
+\item Price of goal 1: $0.07\rightarrow0.35$\hfill\texttt{demo\_requirement}\end{itemize}\end{frame}
+
+\begin{frame}{Limitations: what the model hides}
+\centering\panel{0.43\textwidth}{fig_mle_a}{(a)}\quad\panel{0.43\textwidth}{fig_mle_b}{(b)}\par
+\raggedright\vspace{1mm}\begin{itemize}\setlength\itemsep{0.5mm}
+\item \textbf{Real error:} P-goal meets all goals on 20 of 20 channels at $-5$\,dBm, on 12 at 0\,dBm (P-eig: 0)
+\item \textbf{Known angles:} $1^\circ$ errors cut the gain of modelling coupling from 7.6 to 0.5\,dB
+\item \textbf{Next:} margins, LMIs over angle errors, a faster solver (3.6\,s now)
+\end{itemize}\end{frame}
+
+\begin{frame}{Main takeaway}
+\vfill{\Large\color{ink}\textbf{Put the requirements into the objective first.}}\vspace{5mm}
+\begin{itemize}\setlength\itemsep{4mm}
+\item Ignoring unequal requirements loses up to \key{7.5\,dB} on average, even with an exact method
+\item A weighted eigenvalue surrogate recovers all but \key{0.6\,dB}
+\item The exact design adds what a surrogate cannot: a \key{certificate}, and the \key{price} that tells which goal limits the system and which one is free
+\end{itemize}\vfill\vfill\end{frame}
+
+\appendix
+\begin{frame}{Backup: what is from the literature and what is mine}
+\small\renewcommand{\arraystretch}{1.15}\begin{tabular}{@{}p{0.31\textwidth}p{0.63\textwidth}@{}}\toprule
+Part&Source\\\midrule
+Signal model, SINR, recovery&X. Liu et al., IEEE TSP 2020; used by Zhao et al. [4]\\
+Fisher matrix, CRB&Slepian 1954, Rao 1945, Bekkerman and Tabrikian 2006; [4]\\
+Equal power per antenna&Stoica, Li, Xie, IEEE TSP 2007\\
+P-eig, figure forms&Zhao et al. [4]\\
+Schur LMI, relaxation&Albert 1969, Bengtsson and Ottersten 1999, Luo et al. 2010\\\midrule
+\textbf{Interim, kept}&weighted min-max problem, corrected relaxation, separation study\\
+\textbf{New in the final}&prices and global rule, certificate, free-goal condition, loss against $\rho$, ML and angle tests\\\bottomrule\end{tabular}\end{frame}
+\begin{frame}{Backup: designs compared}
+\centering\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}\toprule
+Design&Knows the goals&Knows coupling&Exact for its goals\\\midrule
+\textbf{P-goal (proposed)}: $\min\max_i\mathrm{CRB}_i/\varepsilon_i$&yes&yes&yes\\
+P-exact (variant): $\min\max_i\mathrm{CRB}_i$&\key{no}&yes&no\\
+P-eig [4]: $\max\lambda_{\min}(\F)$&\key{no}&yes&no\\
+W. P-eig (variant): $\max\lambda_{\min}(\mathbf E^{1/2}\F\mathbf E^{1/2})$&yes&yes&no\\
+W. P-diag (variant): $\max\min_i\varepsilon_iF_{ii}$&yes&\key{no}&no\\
+W. T.M. [6]: $\min\sum_i\mathrm{CRB}_i/\varepsilon_i$&yes&yes&no\\\bottomrule\end{tabular}\vspace{3mm}
+
+Same 20 channels, power and 15\,dB SINR targets; $N=32$, $K=6$, 3 targets.
+\raggedright\src{References (numbers as in the paper): [3] Li et al., IEEE TSP 2008. [4] Zhao et al., IEEE WCL 2024. [6] Zhu et al., EURASIP JASP 2023. [8] Geng et al., IEEE TVT 2025. [16] X.~Liu et al., IEEE TSP 2020.}\end{frame}
+\begin{frame}{Backup: beampattern, setting of Fig. 2 of [4]}
+\centering\panel{0.45\textwidth}{fig_beampattern_a}{(a)}\quad\panel{0.45\textwidth}{fig_beampattern_b}{(b)}\par
+\raggedright\begin{itemize}\item P-goal puts 5.2\,dB more on the tight target at $-45^\circ$ than P-eig, and 1.3 to 1.4\,dB less on the others\end{itemize}\end{frame}
+\begin{frame}{Backup: SINR sweep, setting of Fig. 4 of [4]}
+\centering\panel{0.47\textwidth}{fig_sinr_a}{(a)}\quad\panel{0.47\textwidth}{fig_sinr_b}{(b)}\end{frame}
+\begin{frame}{Backup: coupling against separation (interim study)}
+\centering\panel{0.45\textwidth}{fig_separation_a}{(a)}\quad\panel{0.45\textwidth}{fig_separation_b}{(b)}\par
+\raggedright\begin{itemize}\item P-diag, which ignores coupling, loses 7.9\,dB at $2.75^\circ$; P-eig at most 0.52\,dB for equal goals\end{itemize}\end{frame}
+\begin{frame}{Backup: why the relaxation is tight}
+\[\mathbf w_k=\frac{\W_k\mathbf h_k}{\sqrt{\mathbf h_k^H\W_k\mathbf h_k}},\qquad \W_S\W_S^H=\R-\sum_k\mathbf w_k\mathbf w_k^H\qquad\text{(X. Liu et al., 2020)}\]
+\begin{itemize}\setlength\itemsep{2mm}\item Cauchy-Schwarz: $\mathbf w_k\mathbf w_k^H\preceq\W_k$, so $\R-\sum_k\mathbf w_k\mathbf w_k^H\succeq\R-\sum_k\W_k\succeq0$ and $\W_S$ exists
+\item $\R$ is unchanged, so every CRB is unchanged
+\item $|\mathbf h_k^H\mathbf w_k|^2=\mathbf h_k^H\W_k\mathbf h_k$, so every SINR target still holds
+\item Needs $\R-\sum_k\W_k\succeq0$. Without it, the solver returns a root-CRB that no beamformer reaches\end{itemize}\end{frame}
+\begin{frame}{Backup: proof of the free-goal condition}
+$t_{-i}$: optimum without goal $i$.\quad $c_i$: smallest $\mathrm{CRB}_i$ among designs with $\mathrm{CRB}_j\le\varepsilon_jt_{-i}$, $j\ne i$.
+\[t^\star=t_{-i}\iff\varepsilon_i\ge c_i/t_{-i}\]
+\begin{itemize}\setlength\itemsep{2mm}\item One more constraint cannot help: $t^\star\ge t_{-i}$
+\item ($\Leftarrow$) The design that gives $c_i$ satisfies all goals with $t=t_{-i}$
+\item ($\Rightarrow$) If $t^\star=t_{-i}$, the optimal design is feasible for $c_i$, so $c_i\le\mathrm{CRB}_i\le\varepsilon_it_{-i}$
+\item With goals $\delta_0$ and $\rho\delta_0$: $t_{-i}=\tau/\rho^2$ and $c_i$ does not depend on $\rho$, so $\rho_c=\sqrt{\tau\delta_0^2/c_i}$\end{itemize}\end{frame}
+\begin{frame}{Backup: worst-case loss of the surrogates}
+\[t^{\rm W.\,P\mbox{-}eig}\le M\,t^\star,\qquad t^{\rm P\mbox{-}eig}\le M\rho^2\,t^\star\]
+From $\max_i[\tilde\F^{-1}]_{ii}\le1/\lambda_{\min}(\tilde\F)\le\operatorname{tr}\tilde\F^{-1}\le M\max_i[\tilde\F^{-1}]_{ii}$, with $\tilde\F=\mathbf E^{1/2}\F\mathbf E^{1/2}$.
+\vspace{3mm}\begin{itemize}\item For $M=3$, $\rho=4$: bounds 4.8\,dB and 16.8\,dB; measured means 0.6\,dB and 7.3\,dB\end{itemize}\end{frame}
+\begin{frame}{Backup: wrong angles}
+\centering\panel{0.47\textwidth}{fig_mismatch_a}{(a)}\quad\panel{0.47\textwidth}{fig_mismatch_b}{(b)}\end{frame}
+\end{document}
