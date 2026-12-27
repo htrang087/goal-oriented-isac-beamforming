@@ -24,6 +24,7 @@ A base station serves several users and, with the same signal, estimates the ang
 | SDPT3 | version bundled with CVX 2.2 (4.0) | free (GPL v2); no Gurobi or MOSEK licence |
 
 - CVX is available from <https://cvxr.com/cvx/download/>. Unpack it and run `cvx_setup` once in its folder. If CVX is not on the MATLAB path, call `setup_cvx('/path/to/cvx')` first.
+- Older MATLAB: `make_figures`, `test_identities`, `test_final` and `demo_requirement` were also run in R2024a on Windows. Before R2025a, `make_figures` exports with `print`, so fonts and legend spacing can differ slightly.
 - Solver status: with `cvx_precision high`, CVX reports `Solved` only below a tolerance of 1.8e-12 and `Inaccurate/Solved` below 1.3e-6. In the main study, 2261 of 3900 runs returned `Solved`, 1639 `Inaccurate/Solved`, and none failed. All designs passed the independent feasibility check in `eval_goal.m`, and `certify.m` bounds the gap of the P-goal designs.
 - LaTeX with IEEEtran and beamer, only to rebuild the PDFs: `latexmk -pdf main.tex` in `paper/`, `latexmk -pdf slides.tex` in `slides/`.
 

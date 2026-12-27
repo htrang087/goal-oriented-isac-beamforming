@@ -40,11 +40,16 @@ function K=fscale(), K=getappdata(0,'isac_font_scale'); if isempty(K), K=1; end,
 function v=pick(a,b), if fscale>1, v=b; else, v=a; end, end
 function d=figdir(), d=fullfile(fileparts(fileparts(mfilename('fullpath'))),'figures'); if fscale>1, d=fullfile(d,'slides'); end, if ~isfolder(d), mkdir(d); end, end
 function enlarge(h), o=findall(h,'-property','FontSize'); z=get(o,{'FontSize'}); for j=1:numel(o), o(j).FontSize=z{j}*fscale; end, end
+function export_pdf(h,f)                             % vector PDF with exactly the size of the figure window
+if ~isMATLABReleaseOlderThan('R2025a'), exportgraphics(h,f,'ContentType','vector','Padding','figure'); return, end
+set(h,'Units','centimeters'); p=h.Position(3:4);       % older releases have no option 'Padding'
+set(h,'PaperUnits','centimeters','PaperSize',p,'PaperPosition',[0 0 p]); print(h,f,'-dpdf','-vector');
+end
 function save_pdf(h,n)
 if fscale>1, enlarge(h); end
-d=figdir; ax=findall(h,'Type','axes'); lg=findall(h,'Type','legend'); if ~isempty(lg), lg.IconColumnWidth=16; end
+d=figdir; ax=findall(h,'Type','axes'); lg=findall(h,'Type','legend'); for q=lg.', if isprop(q,'IconColumnWidth'), q.IconColumnWidth=16; else, q.ItemTokenSize=[16 18]; end, end   % property since R2024b
 for R=[ax.XAxis ax.YAxis], if strcmp(R.Scale,'linear')&&strcmp(R.TickLabelsMode,'auto'), R.TickLabelFormat='$%g$'; end, end   % math minus signs
-set(findall(h,'Type','ConstantLine'),'Alpha',1); drawnow; relayout(h); exportgraphics(h,fullfile(d,[n '.pdf']),'ContentType','vector','Padding','figure'); close(h);
+set(findall(h,'Type','ConstantLine'),'Alpha',1); drawnow; relayout(h); export_pdf(h,fullfile(d,[n '.pdf'])); close(h);
 end
 function f_beampattern()
 % Setting of Zhao et al., Fig. 2.
@@ -119,7 +124,7 @@ end
 % one legend row for the three panels
 h=figure('Visible','off','Color','w','Units','centimeters','Position',[1 1 17.6 0.7]); ax=axes('Parent',h,'Position',[0 0 1 1],'XLim',[0 5],'YLim',[0 1],'Visible','off'); hold(ax,'on');
 x=pick([0.10 0.82 1.94 3.10 3.92],[0.10 0.98 1.86 2.92 4.02]); for j=1:size(L,1), pl(ax,x(j)+[0 .10 .20],[.5 .5 .5],sty(L{j,2}),'MarkerIndices',2); text(ax,x(j)+.23,.5,lab(L{j,2}),'Interpreter','latex','FontSize',9); end
-if fscale>1, enlarge(h); end, exportgraphics(h,fullfile(figdir,'fig_main_legend.pdf'),'ContentType','vector','Padding','figure'); close(h);
+if fscale>1, enlarge(h); end, export_pdf(h,fullfile(figdir,'fig_main_legend.pdf')); close(h);
 end
 function f_free()
 Q=load(resfile('free.mat')); S=load(resfile('main.mat')); [~,~,X]=main_table(S); cc=[0 0 1;1 0 0;0 0 0]; mk='osd'; k=Q.D<=10; o=@(i) {'Color',cc(i,:),'Marker',mk(i),'MarkerFaceColor','w','MarkerSize',4,'LineWidth',1.2};
