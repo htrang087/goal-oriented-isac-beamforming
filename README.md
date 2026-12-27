@@ -1,6 +1,6 @@
-# Goal-oriented multi-target ISAC beamforming
+# Requirement-aware multi-target beamforming for ISAC via min-max CRB optimization
 
-A base station serves several users and, with the same signal, estimates the angles of several targets. The targets have different accuracy requirements (goals), for example 0.5 degrees for a critical target and 1 degree for the others. This project designs the transmit beamformers such that the worst ratio of the Cramer-Rao bound (CRB) to its requirement is as small as possible, under an SINR constraint for every user and equal power on every antenna.
+A base station serves several users and, with the same signal, estimates the angles of several targets. The targets have different accuracy requirements, for example 0.5 degrees for a critical target and 1 degree for the others. This project designs the transmit beamformers such that the worst ratio of the Cramer-Rao bound (CRB) to its requirement is as small as possible, under an SINR constraint for every user and equal power on every antenna.
 
 - **Method:** exact semidefinite program, solved with CVX and SDPT3, with a tight relaxation and an optimality certificate.
 - **Baseline:** the robust CRB design of Zhao et al., IEEE Wireless Communications Letters, 2024, whose results are reproduced first.
@@ -10,14 +10,21 @@ A base station serves several users and, with the same signal, estimates the ang
 | Folder | Content |
 |---|---|
 | `paper/main.pdf` | 12-page paper in IEEE Transactions style; `paper/FORMULA_SOURCES.md` gives the original source of every formula |
-| `slides/slides.pdf` | 11 slides and 9 backup slides |
+| `slides/slides.pdf` | 11 slides and 12 backup slides |
 | `code/` | MATLAB only |
 | `results/SUMMARY.txt` | every number used in the paper and slides |
 | `figures/` | all figures, one vector PDF per panel; `figures/slides/` has the same figures with larger text |
 
 ## Requirements
-- MATLAB (tested on R2026b on Linux) with the Parallel Computing Toolbox.
-- CVX 2.2 with the bundled solver SDPT3, from <https://cvxr.com/cvx/download/>. Unpack it and run `cvx_setup` once in its folder. If CVX is not on the MATLAB path, call `setup_cvx('/path/to/cvx')` first.
+| Software | Version used for the results | Licence |
+|---|---|---|
+| MATLAB | R2026b Update 3 (26.2.0.3476561), Linux | commercial or academic MATLAB licence |
+| Parallel Computing Toolbox | release of the MATLAB version | separate toolbox licence; needed for the long runs only |
+| CVX | 2.2 | free; the standard version is enough, no CVX Professional licence |
+| SDPT3 | version bundled with CVX 2.2 (4.0) | free (GPL v2); no Gurobi or MOSEK licence |
+
+- CVX is available from <https://cvxr.com/cvx/download/>. Unpack it and run `cvx_setup` once in its folder. If CVX is not on the MATLAB path, call `setup_cvx('/path/to/cvx')` first.
+- Solver status: with `cvx_precision high`, CVX reports `Solved` only below a tolerance of 1.8e-12 and `Inaccurate/Solved` below 1.3e-6. In the main study, 2261 of 3900 runs returned `Solved`, 1639 `Inaccurate/Solved`, and none failed. All designs passed the independent feasibility check in `eval_goal.m`, and `certify.m` bounds the gap of the P-goal designs.
 - LaTeX with IEEEtran and beamer, only to rebuild the PDFs: `latexmk -pdf main.tex` in `paper/`, `latexmk -pdf slides.tex` in `slides/`.
 
 If `cvx_global` reports "Dot indexing is not supported", run `cvx_setup` once from the CVX copy you want to keep. It overwrites the saved MATLAB path.
@@ -67,7 +74,7 @@ Interrupted runs continue from the last checkpoint when the same command is repe
 
 | Script | Solves | Result |
 |---|---|---|
-| `run_zhao` | 9 + ablation | Figs. 2 and 8 (settings of Zhao et al., Figs. 2 and 3), corrected relaxation |
+| `run_zhao` | 9 + ablation | Figs. 2 and 8 (settings of Zhao et al., Figs. 2 and 3), check of the residual constraint (Remark 1) |
 | `run_sweeps(20)` | 2360 | Figs. 3 and 4 (settings of Zhao et al., Figs. 4 and 5) |
 | `run_separation(20)` | 1500 | Fig. 5 loss against the target separation |
 | `prepare_loss` | none, reuses `run_main` | Fig. 9 loss table |
@@ -85,6 +92,6 @@ Interrupted runs continue from the last checkpoint when the same command is repe
 
 `make_figures('main')` redraws one figure; names: beampattern, sinr, users, bars, separation, main, free, conv, mle (in the paper), mismatch (backup slides).
 
-Names: the code method `'exact'` is P-goal, or P-exact if all requirements are equal. `'eig'` is the design of Zhao et al.
+Names: `results/SUMMARY.txt` and the solver code keep the earlier labels W.T.M. (T.M.-echo in the paper) and W. T.M. (T.M.-req, method `'wsum'`). The code method `'exact'` is P-goal, or P-exact if all requirements are equal. `'eig'` is the design of Zhao et al.
 
 Core files: `solve_goal.m` (all designs), `certify.m` (optimality certificate), `eval_goal.m` (independent evaluation), `recover_rank1.m` (beamformers). Seeds: channel `r` uses `20261105 + r - 1`.

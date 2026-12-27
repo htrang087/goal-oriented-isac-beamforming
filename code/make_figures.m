@@ -11,13 +11,13 @@ for j=1:numel(which)
     setappdata(0,'isac_font_scale',K); feval(['f_' which{j}]); end
 end
 function s=sty(n)                                   % one colour, line and marker per design in all figures
-T={'O.B.','k','-','none';'B.A.','k',':','none';'T.M.','g','-','s';'W.T.M.','m','-','v';'P-eig','r','-','o';'P-exact','b','--','d';'P-diag','k','-.','s'; ...
-   'P-goal','k','-','^';'W. T.M.','g','-','s';'W. P-eig','m','-','v';'W. P-diag','k','-.','s'};
+T={'O.B.','k','-','none';'B.A.','k',':','none';'T.M.','g','-','s';'T.M.-echo','m','-','v';'P-eig','r','-','o';'P-exact','b','--','d';'P-diag','k','-.','s'; ...
+   'P-goal','k','-','^';'T.M.-req','g','-','s';'W. P-eig','m','-','v';'W. P-diag','k','-.','s'};
 k=strcmp(T(:,1),n); c=struct('k',[0 0 0],'r',[1 0 0],'b',[0 0 1],'g',[0 0.5 0],'m',[1 0 1]);
 s={'Color',c.(T{k,2}),'LineStyle',T{k,3},'Marker',T{k,4},'MarkerFaceColor','w','MarkerSize',5,'LineWidth',1.2,'DisplayName',lab(n)};
 end
 function t=lab(n)                                   % design name with its source; numbers of the reference list of the paper
-R={'O.B.','[4]';'B.A.','[16]';'T.M.','[3]';'W.T.M.','[4]';'P-eig','[4]';'P-diag','[8]';'W. T.M.','[6]';'P-exact','(variant)';'W. P-eig','(variant)';'W. P-diag','(variant)';'P-goal','(proposed)'};
+R={'O.B.','[4]';'B.A.','[16]';'T.M.','[3]';'T.M.-echo','[4]';'P-eig','[4]';'P-diag','[8]';'T.M.-req','[6]';'P-exact','(variant)';'W. P-eig','(variant)';'W. P-diag','(variant)';'P-goal','(proposed)'};
 t=[n ' ' R{strcmp(R(:,1),n),2}]; if fscale>1, t=strrep(t,' (variant)',''); end
 end
 function t=ticks(n)                                 % the same in two rows for the bar charts
@@ -50,7 +50,7 @@ function f_beampattern()
 % Setting of Zhao et al., Fig. 2.
 Q=load(resfile('zhao.mat')); th=-90:0.1:90; A=zeros(32,numel(th)); for k=1:numel(th), A(:,k)=steering(th(k)*pi/180,32); end
 pat=@(R) 10*log10(real(sum(conj(A).*(R*A),1))/Q.p.PT);
-D={{'O.B.',Q.out{1};'B.A.',Q.out{2};'T.M.',Q.out{3};'W.T.M.',Q.out{4};'P-eig',Q.out{5};'P-exact',Q.out{6}},{'O.B.',Q.out{1};'P-eig',Q.out{5};'P-exact',Q.out{6};'P-goal',Q.outg{4}}};
+D={{'O.B.',Q.out{1};'B.A.',Q.out{2};'T.M.',Q.out{3};'T.M.-echo',Q.out{4};'P-eig',Q.out{5};'P-exact',Q.out{6}},{'O.B.',Q.out{1};'P-eig',Q.out{5};'P-exact',Q.out{6};'P-goal',Q.outg{4}}};
 for a=1:2
     [h,ax]=panel(8.8,6.4,'$\theta$ (deg)','$P(\theta)/P_T$ (dB)'); d=D{a};
     for j=1:size(d,1), pl(ax,th,pat(d{j,2}.R),sty(d{j,1}),'Marker','none'); end, set(findobj(ax,'DisplayName',lab('O.B.')),'LineStyle','-.');
@@ -66,7 +66,7 @@ end
 function f_bars()
 % Setting of Zhao et al., Fig. 3.
 Q=load(resfile('zhao.mat')); cc=[0 0 1;1 0 0;0 0 0]; w=0.85/3.2;
-E={{Q.out,{'O.B.','B.A.','T.M.','W.T.M.','P-eig','P-exact'},[0 2.1]},{[Q.out([3 5 6]) Q.outg(1:4)],{'T.M.','P-eig','P-exact','W. T.M.','W. P-diag','W. P-eig','P-goal'},[0 2.05]}};
+E={{Q.out,{'O.B.','B.A.','T.M.','T.M.-echo','P-eig','P-exact'},[0 2.1]},{[Q.out([3 5 6]) Q.outg(1:4)],{'T.M.','P-eig','P-exact','T.M.-req','W. P-diag','W. P-eig','P-goal'},[0 2.05]}};
 for a=1:2
     [h,ax]=panel(pick(5.1+2.6*a,7.4+1.8*a),6.4,'','Root-CRB (deg)'); e=E{a}; B=cell2mat(cellfun(@(x) sqrt(x.crb)*180/pi,e{1}(:),'uni',0)); n=size(B,1); b=bar(ax,B,0.85); for i=1:3, b(i).FaceColor=cc(i,:); end
     g=b; t={'Target 1','Target 2','Target 3'};
@@ -84,7 +84,7 @@ end
 function f_sinr()
 % Settings of Zhao et al., Fig. 4: worst target, average over the channels.
 Q=load(resfile('sweeps.mat')); G=10:2:30; r=pi/180;
-E={{1,{'W.T.M.','T.M.','P-eig','P-exact'},[2 1 3 4],[1 1 1]*r,'Largest root-CRB (deg)',[0.65 0.95]},{2,{'P-exact','P-eig','P-goal'},[2 1 3],[0.5 1 1]*r,'$\max_i\,\sqrt{\mathrm{CRB}(\theta_i)}/\delta_i$',[0.5 1.1]}};
+E={{1,{'T.M.-echo','T.M.','P-eig','P-exact'},[2 1 3 4],[1 1 1]*r,'Largest root-CRB (deg)',[0.65 0.95]},{2,{'P-exact','P-eig','P-goal'},[2 1 3],[0.5 1 1]*r,'$\max_i\,\sqrt{\mathrm{CRB}(\theta_i)}/\delta_i$',[0.5 1.1]}};
 for a=1:2
     e=E{a}; [h,ax]=panel(8.8,6.4,'SINR target $\Gamma_k$ (dB)',e{5});
     for j=1:numel(e{3}), [M,lo,hi,nv]=sweep(Q,e{1},6,G,e{3}(j),e{4}); fprintf('sinr(%s) %-8s mean %.4f to %.4f, range over all SINR %.4f to %.4f, channels above 1: %s\n','a'+a-1,e{2}{j},M(1),M(end),min(lo),max(hi),mat2str(nv')); pl(ax,G,M,sty(e{2}{j})); end
@@ -109,12 +109,12 @@ for j=1:3, pl(ax,Q.D(k),10*log10(Q.mean(k,j+1)),sty(n{j})); end, xlim(ax,[1 10])
 [h,ax]=panel(8.8,6.4,'Target separation $\Delta$ (deg)','Loss to P-exact (dB)'); for j=1:2, pl(ax,Q.D(k),Q.loss(k,j),sty(n{j})); end, xlim(ax,[1 10]); ylim(ax,[0 8]); legend(ax,'Location','northeast'); save_pdf(h,'fig_separation_b');
 end
 function f_main()
-Q=load(resfile('loss.mat')); L={'eig','P-eig';'exact0','P-exact';'wdiag','W. P-diag';'wsum','W. T.M.';'weig','W. P-eig'};
+Q=load(resfile('loss.mat')); L={'eig','P-eig';'exact0','P-exact';'wdiag','W. P-diag';'wsum','T.M.-req';'weig','W. P-eig'};
 for d=1:3
     [h,ax]=panel(5.9,5.6,'Requirement ratio $\rho$','Loss to P-goal (dB)');
     for j=1:size(L,1), k=strcmp(Q.name,L{j,1}); pl(ax,Q.rho,squeeze(Q.mean(d,1,:,k)),sty(L{j,2}),'MarkerSize',4); end
     xlim(ax,[1 4]); ylim(ax,[0 8.2]);
-    if d==3, e=squeeze(Q.mean(d,1,:,strcmp(Q.name,'eig'))); arrow(h,ax,[3 3],[0.1 e(Q.rho==3)-0.25],'doublearrow'); note(ax,2.35,3.4,{'Loss from','ignoring','the goals'},'FontSize',7,'BackgroundColor','w','Margin',1); end, save_pdf(h,['fig_main_' 'a'+d-1]);
+    if d==3, e=squeeze(Q.mean(d,1,:,strcmp(Q.name,'eig'))); arrow(h,ax,[3 3],[0.1 e(Q.rho==3)-0.25],'doublearrow'); note(ax,2.35,3.4,{'Loss from','ignoring','requirements'},'FontSize',pick(7,5.2),'BackgroundColor','w','Margin',1); end, save_pdf(h,['fig_main_' 'a'+d-1]);
 end
 % one legend row for the three panels
 h=figure('Visible','off','Color','w','Units','centimeters','Position',[1 1 17.6 0.7]); ax=axes('Parent',h,'Position',[0 0 1 1],'XLim',[0 5],'YLim',[0 1],'Visible','off'); hold(ax,'on');
